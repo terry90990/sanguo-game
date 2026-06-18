@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>三国·神魔飞升 v18</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--au:#f0c040;--a2:#e8a020;--bg:#07030e;--card:rgba(18,8,40,.92);--cb:rgba(120,70,200,.35);--tx:rgba(255,255,255,.88);--t2:rgba(255,255,255,.5);--t3:rgba(255,255,255,.28);}
+body{background:#060208;display:flex;justify-content:center;padding:8px;min-height:100vh;font-family:serif;}
+#G{width:100%;max-width:390px;height:calc(100vh - 16px);min-height:680px;background:var(--bg);border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column;user-select:none;box-shadow:0 0 40px rgba(100,50,200,.2);}
+.scr{display:none;flex-direction:column;flex:1;overflow:hidden;position:relative;}.scr.on{display:flex;}
+#TW{position:absolute;top:0;left:0;right:0;z-index:9999;padding:5px 8px;pointer-events:none;display:flex;flex-direction:column;gap:3px;height:0;overflow:visible;}
+.tos{background:rgba(12,5,28,.97);border:1.5px solid rgba(255,200,80,.5);border-radius:10px;padding:8px 11px;animation:tI .25s ease-out both,tO .3s ease-in forwards;animation-delay:0s,var(--d,3s);pointer-events:all;width:100%;}
+.tos.ok{border-color:rgba(60,220,60,.6);}.tos.w{border-color:rgba(255,60,60,.6);}.tos.gld{border-color:rgba(255,220,0,.65);}
+@keyframes tI{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes tO{from{opacity:1;}to{opacity:0;}}
+.tt{font-size:10px;font-weight:700;color:var(--au);}.tos.ok .tt{color:#6f6;}.tos.w .tt{color:#f76;}
+.tm{font-size:9px;color:var(--t3);margin-top:2px;}
+.ov{position:absolute;inset:0;z-index:800;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;}.ov.on{display:flex;}
+.mb{background:rgba(8,3,20,.98);border:1.5px solid rgba(200,140,40,.5);border-radius:16px;padding:18px 16px;width:92%;max-width:340px;max-height:88vh;overflow-y:auto;}
+.mbt{font-size:14px;font-weight:700;color:var(--au);text-align:center;letter-spacing:1.5px;margin-bottom:6px;}
+.mbs{font-size:9px;color:var(--t3);line-height:1.6;margin-bottom:8px;text-align:center;}
+.brow{display:flex;gap:7px;margin-top:8px;}
+.btn{flex:1;height:38px;border-radius:9px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s;}
+.btn.g{background:linear-gradient(135deg,#7a4810,#d89828);border:1.5px solid rgba(230,160,40,.8);color:#1a0c04;}.btn.g:hover{box-shadow:0 3px 12px rgba(200,120,0,.45);}
+.btn.gh{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);}
+.btn.r{background:rgba(160,20,10,.6);border:1.5px solid rgba(240,60,40,.6);color:#ffaa99;}
+.btn.p{background:rgba(120,0,200,.65);border:1.5px solid rgba(220,120,255,.65);color:#eeaaff;}
+.btn.ad{background:rgba(0,70,160,.7);border:1.5px solid rgba(80,160,255,.55);color:#99ccff;}
+.btn.dim{opacity:.28;cursor:not-allowed;pointer-events:none;}
+.bsm{padding:3px 8px;border-radius:6px;font-size:8px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.bsm.g{background:rgba(120,60,5,.7);border:1.5px solid rgba(220,160,40,.6);color:var(--au);}
+.bsm.r{background:rgba(130,10,10,.45);border:1.5px solid rgba(220,50,30,.45);color:#ffaa88;}
+.bsm.b{background:rgba(10,50,150,.6);border:1.5px solid rgba(80,160,255,.5);color:#aaceff;}
+.bsm.p{background:rgba(100,0,180,.6);border:1.5px solid rgba(200,100,255,.55);color:#ddaaff;}
+.bsm.dim{opacity:.28;cursor:not-allowed;pointer-events:none;}
+.inp{width:100%;height:40px;background:rgba(50,25,100,.45);border:1.5px solid rgba(140,80,230,.4);border-radius:8px;color:rgba(255,230,120,.95);font-size:13px;font-family:inherit;padding:0 12px;outline:none;margin-bottom:9px;transition:border-color .2s;}
+.inp:focus{border-color:rgba(220,160,40,.65);}.inp::placeholder{color:rgba(200,140,40,.3);font-size:11px;}
+.lb{padding:13px 8px;border-radius:11px;font-size:12px;font-weight:700;background:rgba(100,60,10,.6);border:1.5px solid rgba(220,160,40,.55);color:rgba(255,220,120,.9);cursor:pointer;text-align:center;transition:all .18s;}
+.lb:hover{background:rgba(160,90,10,.85);border-color:rgba(240,180,50,.9);color:#fff;transform:translateY(-1px);}
+.lb small{display:block;font-size:9px;color:rgba(255,200,80,.5);margin-top:2px;font-weight:400;}
+#game{display:none;flex-direction:column;flex:1;overflow:hidden;position:relative;}
+#game.on{display:flex;}
+#batt-bg,#ckl{position:absolute;inset:0;}
+#batt-bg{z-index:0;pointer-events:none;}
+#ckl{z-index:5;cursor:crosshair;}
+.battle-area{flex:1;position:relative;min-height:0;}
+#topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:7px 11px 4px;flex-shrink:0;}
+.pbadge{background:rgba(8,4,20,.75);border:1.5px solid rgba(200,140,40,.4);border-radius:8px;padding:4px 10px;cursor:pointer;}
+.pbadge:hover{border-color:rgba(240,180,50,.7);}
+.pnm{font-size:9px;font-weight:700;color:var(--au);}.ppow{font-size:7px;color:rgba(255,200,80,.65);}
+.rpill{background:rgba(0,0,0,.65);border:1.5px solid rgba(255,255,255,.18);border-radius:20px;padding:3px 8px;color:var(--au);font-size:9px;font-weight:700;display:flex;align-items:center;gap:2px;}
+#srow{display:flex;align-items:center;gap:5px;padding:2px 11px;position:relative;z-index:10;flex-shrink:0;}
+.sbadge{background:rgba(120,60,0,.9);border:1.5px solid rgba(232,160,32,.65);border-radius:6px;padding:2px 9px;color:var(--au);font-size:10px;font-weight:700;}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.12);}.dot.d{background:#e8a020;}.dot.c{background:#ff8866;box-shadow:0 0 4px #ff8866;}.dot.b{background:#cc2200;}
+#ez{display:flex;flex-direction:column;align-items:center;padding-top:2px;flex-shrink:0;position:relative;z-index:9;}
+.ename{font-size:11px;font-weight:700;color:#ffaa77;margin-bottom:2px;}
+.hpw{width:200px;background:rgba(0,0,0,.65);border:1.5px solid rgba(255,60,0,.45);border-radius:9px;height:12px;overflow:hidden;margin-bottom:2px;}
+.hpb{height:100%;border-radius:9px;background:linear-gradient(90deg,#880000,#ff5544);transition:width .12s;}
+.hptx{font-size:8px;color:#ffaa88;margin-bottom:1px;}.nxtl{font-size:7px;color:rgba(255,130,80,.32);}
+#ewrap{position:absolute;right:7%;bottom:5%;z-index:7;animation:efl 3s ease-in-out infinite;}
+@keyframes efl{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.ehit{position:absolute;inset:0;border-radius:50%;transition:background .08s;pointer-events:none;z-index:2;}
+#hfield{position:absolute;bottom:5%;left:0;right:55%;z-index:6;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-left:4px;}
+.hunit{animation:hfl 2.8s ease-in-out infinite;}
+@keyframes hfl{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+#kna{position:absolute;top:40%;left:50%;z-index:30;pointer-events:none;}
+.kn{position:absolute;top:0;left:0;transform:translateX(-50%);animation:kno 2s ease-out forwards;pointer-events:none;}
+@keyframes kno{0%{opacity:1;transform:translateX(-50%) translateY(0);}100%{opacity:0;transform:translateX(-50%) translateY(-45px);}}
+.knb{background:rgba(10,4,24,.92);border:1.5px solid rgba(255,160,0,.55);border-radius:8px;padding:4px 9px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.knn{font-size:9px;font-weight:700;color:#ffcc44;}.knv{font-size:11px;font-weight:900;color:#88ffcc;}
+#dc{position:absolute;inset:0;pointer-events:none;z-index:25;}
+.dn{position:absolute;font-weight:900;animation:fup .85s ease-out forwards;white-space:nowrap;transform:translateX(-50%);pointer-events:none;}
+@keyframes fup{0%{opacity:1;transform:translateX(-50%) translateY(0);}100%{opacity:0;transform:translateX(-50%) translateY(-65px) scale(.7);}}
+#sc2{position:absolute;inset:0;pointer-events:none;z-index:24;}
+.spk{position:absolute;border-radius:50%;animation:spkf var(--sd,.4s) ease-out forwards;}
+@keyframes spkf{0%{opacity:1;}100%{opacity:0;transform:translate(var(--tx),var(--ty));}}
+.sider{position:absolute;top:30%;right:9px;display:flex;flex-direction:column;gap:3px;z-index:9;}
+.spill{background:rgba(0,0,0,.6);border:1.5px solid rgba(255,255,255,.15);border-radius:5px;padding:2px 6px;}
+.spl{font-size:6px;color:var(--t3);}.spv{font-size:9px;font-weight:700;}
+.spill.dps .spv{color:#88ffcc;}.spill.cr .spv{color:#ffaa44;}
+.no-hero{position:absolute;left:5%;top:60%;z-index:6;font-size:8px;color:rgba(255,255,255,.2);background:rgba(0,0,0,.3);padding:3px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.07);display:none;}
+#bot-panel{position:relative;z-index:10;flex-shrink:0;background:rgba(4,2,12,.97);border-top:1px solid rgba(255,255,255,.05);}
+#adrow{display:flex;gap:3px;padding:3px 9px 2px;}
+.adb{flex:1;height:24px;border-radius:7px;font-size:7px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid rgba(80,140,255,.5);background:rgba(20,50,140,.65);color:#ccddff;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden;white-space:nowrap;transition:all .15s;}
+.adb:hover{background:rgba(30,70,200,.75);}.adb.on{background:rgba(0,100,0,.7);border-color:rgba(60,220,60,.65);color:#aaffcc;}
+#upgarea{padding:2px 8px 0;}
+.utitle{font-size:8px;color:rgba(220,200,255,.6);letter-spacing:1px;margin-bottom:2px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:rgba(60,30,100,.4);border-radius:5px;padding:2px 6px;}
+#upgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:2px;}
+.ub{border-radius:8px;background:rgba(70,35,140,.7);border:1.5px solid rgba(150,90,240,.5);padding:5px 7px;display:flex;align-items:center;gap:5px;cursor:pointer;transition:all .15s;}
+.ub:hover{background:rgba(100,55,180,.8);border-color:rgba(220,160,40,.7);}.ub.cant{opacity:.28;cursor:default;pointer-events:none;}
+.uico{font-size:13px;flex-shrink:0;}.uinf{flex:1;min-width:0;}
+.unm{font-size:9px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ueff{font-size:7px;color:rgba(200,180,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ucst{font-size:8px;font-weight:700;color:var(--au);flex-shrink:0;}.ub.cant .ucst{color:rgba(255,255,255,.22);}
+#gsw{position:relative;margin-bottom:2px;padding:0 9px;}
+#gs{display:flex;gap:4px;overflow:hidden;padding:1px 0;}
+.garr{position:absolute;top:50%;transform:translateY(-50%);width:13px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:2;color:rgba(255,255,255,.5);}
+.garr.L{left:9px;background:linear-gradient(90deg,rgba(4,2,10,.9),transparent);}
+.garr.R{right:9px;background:linear-gradient(90deg,transparent,rgba(4,2,10,.9));}
+.gc{flex:0 0 auto;width:40px;background:rgba(14,5,35,.9);border-radius:7px;overflow:hidden;border:1.5px solid rgba(100,60,200,.4);cursor:pointer;transition:all .15s;}
+.gc:hover{transform:translateY(-2px);}.gc.ss{border-color:rgba(160,70,240,.75);}.gc.s{border-color:rgba(50,120,255,.6);}.gc.r{border-color:rgba(40,180,60,.5);}
+.gc.dep{box-shadow:0 0 7px rgba(100,255,100,.6);border-color:rgba(80,255,80,.7)!important;}
+.gport{width:40px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;position:relative;}
+.gbadge{position:absolute;top:2px;left:2px;font-size:6px;font-weight:900;padding:1px 3px;border-radius:3px;line-height:1;letter-spacing:.3px;}
+.gbadge.ss{background:rgba(180,0,255,.85);color:#fff;border:1px solid rgba(255,160,255,.7);}
+.gbadge.s{background:rgba(30,80,220,.85);color:#aaccff;border:1px solid rgba(100,160,255,.6);}
+.gbadge.r{background:rgba(20,130,40,.85);color:#aaffaa;border:1px solid rgba(80,210,80,.5);}
+.gbadge.c{background:rgba(60,60,60,.85);color:#ccc;border:1px solid rgba(180,180,180,.35);}
+.gft{text-align:center;font-size:6px;padding:2px 1px;border-top:1px solid rgba(90,50,160,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gc.ss .gft{color:#ee88ff;}.gc.s .gft{color:#88aaff;}.gc.r .gft{color:#88dd88;}.gc.c .gft{color:#ccc;}
+#bnav{display:flex;gap:2px;padding:4px 7px 6px;background:rgba(4,2,10,.99);border-top:1.5px solid rgba(255,255,255,.1);flex-shrink:0;z-index:200;position:relative;}
+.bt{flex:1;height:36px;border-radius:9px;background:rgba(60,35,120,.65);border:1.5px solid rgba(150,90,230,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;transition:all .15s;}
+.bt:hover{background:rgba(90,55,170,.75);border-color:rgba(220,160,40,.6);}
+.bt.act{background:rgba(150,75,5,.8);border-color:rgba(255,185,40,.8);box-shadow:0 0 8px rgba(200,120,0,.4);}
+.bt.lk{opacity:.22;cursor:not-allowed;pointer-events:none;}
+.bico{font-size:13px;line-height:1;}.blbl{font-size:6px;color:rgba(200,170,80,.8);white-space:nowrap;text-align:center;width:100%;}.bt.act .blbl{color:var(--au);}
+.pg{position:absolute;top:0;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+.pg.open{transform:translateY(0);}
+.pghdr{display:flex;align-items:center;justify-content:space-between;padding:10px 13px 8px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;}
+.pgtitle{font-size:14px;font-weight:700;color:var(--au);letter-spacing:1.5px;}.pgsub{font-size:9px;color:var(--t3);}
+.pgbody{flex:1;overflow-y:auto;}.pgbody::-webkit-scrollbar{width:0;}
+.stabs{display:flex;gap:4px;padding:6px 11px;flex-shrink:0;background:rgba(30,15,60,.8);}
+.stab{flex:1;height:30px;border-radius:8px;font-size:9px;font-weight:700;cursor:pointer;background:rgba(80,50,150,.7);border:1.5px solid rgba(160,110,255,.55);color:rgba(230,210,255,.9);font-family:inherit;transition:all .15s;}
+.stab:hover{background:rgba(110,70,190,.8);color:#fff;}.stab.act{background:rgba(160,80,10,.85);border-color:rgba(255,185,40,.85);color:#fff;font-weight:900;}
+.gcard{background:rgba(22,10,48,.95);border:1.5px solid rgba(120,70,200,.4);border-radius:10px;padding:8px 10px;margin-bottom:5px;cursor:pointer;transition:border-color .15s;}
+.gcard:hover{border-color:rgba(200,140,40,.5);}.gcard.exp{border-color:rgba(200,140,40,.65);}
+.gcard.ss .gnt{color:#ee88ff;}.gcard.s .gnt{color:#88aaff;}.gcard.r .gnt{color:#88dd88;}.gcard.c .gnt{color:#ccc;}
+.gcard-top{display:flex;align-items:center;gap:8px;}
+.gav{width:40px;height:40px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;}
+.ginf{flex:1;min-width:0;}
+.gnm{font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;overflow:hidden;margin-bottom:1px;}
+.gnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dbadge{font-size:7px;padding:1px 5px;border-radius:3px;background:rgba(0,110,0,.55);border:1px solid rgba(60,220,60,.45);color:#88ffaa;flex-shrink:0;}
+.gsub2{font-size:8px;color:rgba(200,180,255,.6);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gpow{font-size:10px;font-weight:700;color:#ffaa44;}
+.gdet{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);}
+.srow2{display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.slbl{font-size:8px;width:24px;flex-shrink:0;}
+.slbl.wu{color:#ff8844;}.slbl.zhi{color:#88aaff;}.slbl.zh{color:#88dd88;}
+.sbar{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+.sfill{height:100%;border-radius:2px;}
+.sfill.wu{background:linear-gradient(90deg,#cc4400,#ff8844);}
+.sfill.zhi{background:linear-gradient(90deg,#0055aa,#88aaff);}
+.sfill.zh{background:linear-gradient(90deg,#006633,#88dd88);}
+.sval{font-size:9px;font-weight:700;width:22px;text-align:right;flex-shrink:0;}
+.sval.wu{color:#ff8844;}.sval.zhi{color:#88aaff;}.sval.zh{color:#88dd88;}
+.seff{font-size:7px;color:var(--t3);margin-left:2px;white-space:nowrap;}
+.eqslots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0;}
+.eqsl{background:rgba(15,7,35,.8);border:1.5px solid rgba(100,60,200,.35);border-radius:7px;padding:5px 7px;display:flex;align-items:center;gap:5px;cursor:pointer;min-height:36px;transition:border-color .15s;}
+.eqsl:hover{border-color:rgba(220,160,40,.55);}.eqsl.fi{border-color:rgba(180,80,255,.6);}
+.esico{font-size:13px;flex-shrink:0;}.esinf{flex:1;min-width:0;}
+.eslbl{font-size:7px;color:rgba(180,160,255,.55);white-space:nowrap;}
+.esnm{font-size:8px;font-weight:700;color:rgba(240,180,60,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bcard{background:rgba(18,8,40,.95);border:1.5px solid rgba(120,70,200,.4);border-radius:10px;padding:8px 10px;margin-bottom:5px;}
+.bcard.act{border-color:rgba(240,180,40,.65);}
+.beff{font-size:8px;padding:1px 6px;border-radius:4px;}
+.beff.wu{background:rgba(190,55,0,.4);border:1px solid rgba(255,80,0,.4);color:#ff9955;}
+.beff.zhi{background:rgba(0,55,155,.4);border:1px solid rgba(80,140,255,.4);color:#99bbff;}
+.beff.zh{background:rgba(0,95,38,.4);border:1px solid rgba(60,200,80,.4);color:#88ee88;}
+.beff.aoe{background:rgba(190,75,0,.4);border:1px solid rgba(255,120,0,.5);color:#ffbb55;}
+.beff.crit{background:rgba(180,0,80,.35);border:1px solid rgba(255,60,120,.4);color:#ff99bb;}
+.beff.sv{background:rgba(150,100,0,.4);border:1px solid rgba(220,160,0,.5);color:#ffee55;}
+.tcard{background:rgba(18,8,40,.95);border:1.5px solid rgba(120,70,200,.4);border-radius:10px;padding:8px 10px;margin-bottom:5px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .15s;}
+.tcard:hover{border-color:rgba(200,140,40,.6);}.tcard.eq{border-color:rgba(220,160,40,.75);background:rgba(70,35,5,.5);}.tcard.lk{opacity:.35;cursor:not-allowed;}
+.tstat{font-size:8px;padding:2px 7px;border-radius:4px;flex-shrink:0;}
+.tstat.eq{background:rgba(0,100,0,.55);color:#77ff77;border:1px solid rgba(60,200,60,.5);}
+.tstat.av{background:rgba(130,65,5,.6);color:var(--au);border:1px solid rgba(220,160,40,.55);}
+.tstat.lk{background:rgba(50,30,80,.5);color:rgba(200,150,255,.4);border:1px solid rgba(120,60,200,.3);}
+.chatmsgs{flex:1;overflow-y:auto;padding:0 10px;}.chatmsgs::-webkit-scrollbar{width:0;}
+.cmsg{display:flex;gap:7px;margin-bottom:8px;align-items:flex-start;}.cmsg.mine{flex-direction:row-reverse;}
+.cbub{background:rgba(20,8,45,.9);border:1.5px solid rgba(110,60,215,.35);border-radius:10px;padding:7px 10px;font-size:10px;color:var(--tx);line-height:1.45;word-break:break-all;}
+.cmsg.mine .cbub{background:rgba(100,45,0,.6);border-color:rgba(220,120,30,.4);}
+.chat-ir{display:flex;gap:6px;padding:7px 10px;border-top:1.5px solid rgba(255,255,255,.1);flex-shrink:0;background:rgba(6,3,16,.98);}
+.chat-in{flex:1;height:36px;background:rgba(55,30,110,.5);border:1.5px solid rgba(150,90,240,.45);border-radius:8px;color:rgba(255,230,120,.95);font-size:11px;font-family:inherit;padding:0 11px;outline:none;}
+.chat-in:focus{border-color:rgba(220,160,40,.7);}.chat-in::placeholder{color:rgba(200,140,40,.35);font-size:10px;}
+.csend{padding:0 14px;height:36px;border-radius:8px;background:rgba(130,65,5,.8);border:1.5px solid rgba(235,165,40,.7);color:var(--au);font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;}
+.fritem{display:flex;align-items:center;gap:9px;padding:8px 10px;background:rgba(18,8,42,.95);border:1.5px solid rgba(120,70,200,.4);border-radius:9px;margin-bottom:4px;}
+.sc{background:rgba(70,30,5,.5);border:1.5px solid rgba(220,145,35,.4);border-radius:10px;padding:9px 10px;margin-bottom:7px;}
+.sdays{display:flex;gap:3px;}
+.sday{flex:1;border-radius:6px;padding:4px 2px;text-align:center;border:1px solid transparent;}
+.sday.cl{background:rgba(0,85,0,.5);border-color:rgba(60,210,60,.4);}
+.sday.td{background:rgba(135,68,5,.6);border-color:rgba(235,165,40,.65);}
+.sday.ft{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);}
+.sdn{font-size:6px;color:rgba(200,170,100,.7);margin-bottom:1px;}.sday.td .sdn{color:var(--au);}
+.sdico{font-size:11px;}.sdv{font-size:6px;color:rgba(200,170,100,.7);margin-top:1px;}.sday.td .sdv{color:var(--au);}
+.ti{background:rgba(18,8,42,.95);border:1.5px solid rgba(120,70,200,.4);border-radius:8px;padding:6px 8px;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.tiico{font-size:14px;flex-shrink:0;}.tiinf{flex:1;min-width:0;}
+.tinm{font-size:9px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tiprow{display:flex;align-items:center;gap:4px;margin-top:2px;}
+.tibar{flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+.tifil{height:100%;border-radius:2px;background:linear-gradient(90deg,#AA6010,#E09020);}
+.tipt{font-size:7px;color:rgba(200,180,255,.55);}.tirv{font-size:9px;font-weight:700;color:var(--au);}
+.tibtn{padding:2px 7px;border-radius:5px;font-size:8px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.tibtn.rd{background:rgba(130,65,5,.75);border:1.5px solid rgba(235,165,40,.7);color:var(--au);}
+.tibtn.dn{background:rgba(0,70,0,.55);border:1.5px solid rgba(65,185,65,.45);color:#88ff88;cursor:default;}
+.tibtn.pd{background:rgba(30,18,55,.55);border:1.5px solid rgba(90,50,160,.3);color:rgba(200,170,255,.28);cursor:not-allowed;}
+.rkrow{display:flex;align-items:center;gap:7px;padding:7px 9px;background:rgba(18,8,42,.95);border:1.5px solid rgba(120,70,200,.4);border-radius:9px;margin-bottom:4px;}
+.rkn{font-size:11px;font-weight:900;width:20px;text-align:center;flex-shrink:0;}
+.rkav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.rkinf{flex:1;min-width:0;}.rkpn{font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.rkc{font-size:8px;color:rgba(200,175,255,.55);}
+.rkval{text-align:right;flex-shrink:0;}.rkmain{font-size:10px;font-weight:700;color:var(--au);}.rksub{font-size:7px;color:rgba(200,175,255,.55);}
+.rktabs{display:flex;gap:3px;margin:7px 0 5px;flex-wrap:wrap;}
+.rktab{flex:1;min-width:55px;height:28px;border-radius:7px;font-size:8px;font-weight:700;cursor:pointer;background:rgba(80,50,150,.7);border:1.5px solid rgba(160,110,255,.55);color:rgba(230,210,255,.9);font-family:inherit;white-space:nowrap;}
+.rktab:hover{background:rgba(110,70,190,.8);color:#fff;}.rktab.act{background:rgba(160,80,10,.85);border-color:rgba(255,185,40,.85);color:#fff;font-weight:900;}
+.rbn-box{background:rgba(200,180,255,.15);border:2px solid rgba(200,150,255,.65);border-radius:11px;padding:10px;margin-bottom:10px;}
+.rbn-t{font-size:11px;font-weight:700;color:#fff;margin-bottom:4px;}
+.rbn-s{font-size:9px;color:rgba(220,200,255,.75);margin-bottom:8px;line-height:1.5;}
+.rbn-btn{width:100%;height:38px;border-radius:9px;background:rgba(140,0,220,.75);border:2px solid rgba(210,120,255,.75);color:#fff;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:1px;}
+.rbn-btn.disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+.psect{background:rgba(20,10,45,.9);border:1.5px solid rgba(110,60,210,.35);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.psect-t{font-size:9px;color:rgba(230,180,60,.65);letter-spacing:.8px;margin-bottom:7px;}
+.code-inp{width:100%;height:36px;background:rgba(50,28,110,.5);border:1.5px solid rgba(150,90,240,.45);border-radius:7px;color:rgba(255,230,120,.95);font-size:13px;font-family:inherit;padding:0 11px;outline:none;margin-bottom:7px;letter-spacing:1px;}
+.code-inp::placeholder{color:rgba(200,140,40,.35);font-size:11px;letter-spacing:0;}
+.psgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.psi{background:rgba(32,16,65,.65);border:1.5px solid rgba(120,70,210,.35);border-radius:7px;padding:6px 8px;}
+.psil{font-size:8px;color:rgba(200,175,255,.6);margin-bottom:2px;}.psiv{font-size:12px;font-weight:700;color:#fff;}
+.av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0;}
+.av-opt{aspect-ratio:1;border-radius:50%;border:2px solid rgba(130,75,210,.45);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all .15s;background:rgba(35,18,70,.7);}
+.av-opt:hover{border-color:rgba(225,165,45,.7);transform:scale(1.08);}
+.av-opt.sel{border-color:rgba(245,185,50,.95);box-shadow:0 0 12px rgba(220,160,40,.55);}
+.rcard{width:52px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(100,60,200,.45);animation:rci .4s ease-out both;}
+@keyframes rci{from{opacity:0;transform:scale(.2) rotateY(90deg);}to{opacity:1;transform:scale(1) rotateY(0deg);}}
+.rcard.ss{border-color:rgba(220,100,255,.95);box-shadow:0 0 18px rgba(200,100,255,.75);}
+.rcard.s{border-color:rgba(80,150,255,.8);box-shadow:0 0 9px rgba(80,150,255,.5);}
+.rcard.r{border-color:rgba(60,200,80,.7);}
+.rport{height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;}
+.rnm{text-align:center;font-size:7px;padding:2px 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rcard.ss .rnm{color:#ee99ff;font-weight:700;}.rcard.s .rnm{color:#99aaff;}.rcard.r .rnm{color:#88ee88;}.rcard.c .rnm{color:#ccc;}
+</style></head><body><div id="G"><div id="TW"></div>
+<!-- LANGUAGE SCREEN -->
+<div class="scr on" id="sl" style="background:radial-gradient(ellipse at 50% 30%,#1a0828,#0a0310);align-items:center;justify-content:center;gap:14px;padding:22px">
+  <div style="text-align:center"><div style="font-size:20px;font-weight:900;color:var(--au);letter-spacing:2px">Clicker Heroes · Three Kingdoms</div><div style="width:110px;height:1px;background:linear-gradient(90deg,transparent,var(--au),transparent);margin:8px auto"></div><div style="font-size:10px;color:rgba(240,192,64,.4);letter-spacing:3px">三国 · 神魔飞升</div></div>
+  <div style="font-size:11px;color:rgba(200,151,58,.55);letter-spacing:2px">— 请选择语言 / Choose Language —</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%">
+    <div class="lb" onclick="setLang('zh')">中文<small>简体中文</small></div>
+    <div class="lb" onclick="setLang('en')">English<small>English</small></div>
+    <div class="lb" onclick="setLang('es')">Español<small>española</small></div>
+    <div class="lb" onclick="setLang('fr')">Français<small>française</small></div>
+    <div class="lb" onclick="setLang('ta')">தமிழ்<small>Tamil</small></div>
+    <div class="lb" onclick="setLang('ja')">日本語<small>Japanese</small></div>
+    <div class="lb" onclick="setLang('ko')">한국어<small>한국어</small></div>
+    <div class="lb" style="opacity:.3;cursor:default">More<small>Soon</small></div>
+  </div>
+</div>
+<!-- LOGIN -->
+<div class="scr" id="sli" style="background:linear-gradient(180deg,#060118,#130535 35%,#2a0e50 60%,#601808 82%,#9c2a08);align-items:center;padding:0 20px">
+  <div style="margin-top:38px;text-align:center;margin-bottom:10px"><div style="font-size:12px;color:rgba(240,192,64,.5);letter-spacing:3px">Clicker Heroes</div><div style="font-size:28px;font-weight:900;color:var(--au);letter-spacing:5px">三国</div><div style="width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--au),transparent);margin:7px auto"></div></div>
+  <div style="flex:1;min-height:10px"></div>
+  <div style="background:rgba(10,5,22,.92);border:1.5px solid rgba(200,140,40,.35);border-radius:14px;padding:18px 16px 14px;width:100%;margin-bottom:16px">
+    <div style="font-size:12px;font-weight:700;color:rgba(220,160,40,.8);text-align:center;margin-bottom:12px;letter-spacing:2px">— 登 入 账 号 —</div>
+    <div style="font-size:9px;color:rgba(220,160,60,.7);margin-bottom:3px">账号 / Email</div>
+    <input class="inp" id="li" type="text" maxlength="30" placeholder="账号 / Email"/>
+    <div style="font-size:9px;color:rgba(220,160,60,.7);margin-bottom:3px">密码</div>
+    <input class="inp" id="lp" type="password" maxlength="20" placeholder="密码" style="margin-bottom:4px"/>
+    <button style="width:100%;height:42px;background:linear-gradient(135deg,#8b5010,#e8a020,#8b5010);border:1.5px solid rgba(230,160,40,.8);border-radius:10px;color:#1a0c04;font-size:14px;font-weight:900;font-family:inherit;letter-spacing:3px;cursor:pointer" onclick="doLogin()">进入游戏</button>
+    <button style="width:100%;height:36px;background:rgba(255,255,255,.08);border:1.5px solid rgba(200,140,40,.35);border-radius:8px;color:rgba(220,160,60,.75);font-size:11px;font-family:inherit;cursor:pointer;margin-top:7px" onclick="doReg()">注册新账号</button>
+    <div style="display:flex;align-items:center;gap:9px;margin:11px 0 9px"><div style="flex:1;height:1px;background:rgba(200,140,40,.15)"></div><div style="font-size:9px;color:rgba(200,140,40,.4)">或</div><div style="flex:1;height:1px;background:rgba(200,140,40,.15)"></div></div>
+    <div style="display:flex;gap:6px">
+      <button style="flex:1;height:34px;background:rgba(100,60,10,.55);border:1.5px solid rgba(200,140,40,.45);border-radius:7px;color:rgba(225,165,65,.9);font-size:10px;font-family:inherit;cursor:pointer" onclick="doTP()">🌐 Google</button>
+      <button style="flex:1;height:34px;background:rgba(100,60,10,.55);border:1.5px solid rgba(200,140,40,.45);border-radius:7px;color:rgba(225,165,65,.9);font-size:10px;font-family:inherit;cursor:pointer" onclick="doTP()">🍎 Apple</button>
+      <button style="flex:1;height:34px;background:rgba(100,60,10,.55);border:1.5px solid rgba(200,140,40,.45);border-radius:7px;color:rgba(225,165,65,.9);font-size:10px;font-family:inherit;cursor:pointer" onclick="doTP()">📘 FB</button>
+    </div>
+  </div>
+  <div style="font-size:9px;color:rgba(200,140,40,.18);text-align:center;margin-bottom:8px">v18 Complete Edition · 三国·神魔飞升</div>
+</div>
+<!-- CHAR SELECT -->
+<div class="scr" id="scs" style="background:linear-gradient(180deg,#0d0508,#1e0c10 45%,#0d0508);flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px 9px;flex-shrink:0">
+    <div style="font-size:15px;font-weight:700;color:var(--au);letter-spacing:2px">选择角色</div>
+    <button style="font-size:10px;color:rgba(220,160,50,.75);background:rgba(100,60,10,.45);border:1.5px solid rgba(200,140,40,.45);border-radius:5px;padding:3px 9px;cursor:pointer;font-family:inherit" onclick="goScr('sli')">退出登录</button>
+  </div>
+  <div style="margin:0 13px 10px;padding:8px 12px;background:rgba(100,60,10,.35);border:1.5px solid rgba(200,140,40,.35);border-radius:9px;display:flex;align-items:center;gap:8px;flex-shrink:0">
+    <div id="aav" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#8b5010,#c8972a);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;cursor:pointer" onclick="openPg('profile')">🎖️</div>
+    <div style="flex:1;min-width:0"><div id="anm" style="font-size:12px;font-weight:700;color:rgba(245,235,205,.95);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div><div id="auid" style="font-size:9px;color:rgba(200,140,40,.5)">UID: —</div></div>
+    <div style="font-size:9px;color:rgba(225,165,45,.85);background:rgba(120,60,5,.55);border:1.5px solid rgba(225,165,45,.55);border-radius:5px;padding:2px 8px;cursor:pointer" onclick="showMod('mref')">邀请码 🔗</div>
+  </div>
+  <div id="cslots" style="padding:0 13px;display:flex;flex-direction:column;flex:1;overflow-y:auto"></div>
+  <div style="text-align:center;font-size:8px;color:rgba(200,140,40,.15);padding:8px">三国·神魔飞升 v18 Complete</div>
+</div>
+<!-- CHAR CREATE -->
+<div class="scr" id="scc" style="background:linear-gradient(180deg,#060118,#130535 45%,#1a0828);padding:0 18px;flex-direction:column">
+  <div style="padding:12px 0 10px;display:flex;align-items:center;gap:10px;flex-shrink:0">
+    <button style="width:30px;height:30px;border-radius:7px;background:rgba(100,60,10,.55);border:1.5px solid rgba(200,140,40,.5);color:var(--au);font-size:15px;cursor:pointer" onclick="goScr('scs')">‹</button>
+    <div style="font-size:15px;font-weight:700;color:var(--au)">创建新角色</div>
+  </div>
+  <div style="font-size:9px;color:rgba(225,165,50,.65);margin-bottom:5px">选择头像</div>
+  <div class="av-grid" id="av-picker"></div>
+  <div style="font-size:9px;color:rgba(225,165,50,.65);margin-bottom:5px">角色名称</div>
+  <input class="inp" id="ccn" type="text" maxlength="10" placeholder="输入名称 (2-10字)"/>
+  <div style="background:rgba(100,60,10,.35);border:1.5px solid rgba(200,140,40,.3);border-radius:11px;padding:11px;margin-bottom:12px">
+    <div style="font-size:10px;font-weight:700;color:rgba(225,165,50,.8);margin-bottom:5px">⚔️ 新手须知</div>
+    <div style="font-size:9px;color:rgba(220,200,255,.55);line-height:1.85">· 首只怪物 HP=10，每次点击造成 1 点伤害<br>· 点击屏幕任意位置均算作攻击<br>· 在排行界面可触发转生系统<br>· 看10次广告解锁邀请功能</div>
+  </div>
+  <button style="width:100%;height:44px;background:linear-gradient(135deg,#8b5010,#e8a020,#8b5010);border:1.5px solid rgba(230,160,40,.8);border-radius:11px;color:#1a0c04;font-size:14px;font-weight:900;font-family:inherit;letter-spacing:3px;cursor:pointer;margin-top:auto;margin-bottom:16px" onclick="createChar()">踏上征途 ▶</button>
+</div>
+<!-- GAME SHELL -->
+<div id="game">
+  <div id="batt-bg">
+    <svg width="100%" height="100%" viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0">
+      <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#060118"/><stop offset="32%" stop-color="#130535"/><stop offset="58%" stop-color="#2a0e50"/><stop offset="82%" stop-color="#5c1a08"/><stop offset="100%" stop-color="#8c2a08"/></linearGradient></defs>
+      <rect width="390" height="520" fill="url(#skyG)"/>
+      <circle cx="335" cy="38" r="18" fill="#fdeea0"/><circle cx="335" cy="38" r="30" fill="rgba(253,238,160,.1)"/>
+      <circle cx="45" cy="22" r="1.1" fill="#fff" opacity=".7"/><circle cx="148" cy="17" r="1.2" fill="#fff" opacity=".75"/>
+      <path d="M-5 270L30 178L68 210L108 138L158 182L210 130L260 175L306 118L350 158L395 140L395 270Z" fill="#1a0640" opacity=".9"/>
+      <path d="M-10 400L0 315L22 255L52 280L80 222L115 258L140 237L168 400Z" fill="#0a0420"/>
+      <rect x="46" y="260" width="56" height="8" rx="2.5" fill="#1e0a40"/>
+      <line x1="44" y1="250" x2="44" y2="232" stroke="#8a6030" stroke-width="1.5"/><path d="M44 232L60 237L44 242Z" fill="#cc2200" opacity=".88"/>
+      <path d="M238 400L255 320L272 258L296 285L320 225L342 258L367 238L395 400Z" fill="#08030e"/>
+      <rect x="277" y="244" width="50" height="8" rx="2.5" fill="#1e080e"/>
+      <line x1="275" y1="226" x2="275" y2="207" stroke="#8a6030" stroke-width="1.5"/><path d="M275 207L258 212L275 217Z" fill="#2200cc" opacity=".88"/>
+      <path d="M0 378Q195 362 390 374L390 520L0 520Z" fill="#0a0318"/>
+    </svg>
+  </div>
+  <div id="ckl" onclick="handleClick(event)"></div>
+  <div id="topbar">
+    <div class="pbadge" onclick="openPg('profile')">
+      <div class="pnm" id="pname">主角 <span id="ptbadge" style="display:none;font-size:7px;padding:1px 5px;border-radius:4px;background:rgba(255,200,80,.2);border:1px solid rgba(255,200,80,.4);color:var(--au)"></span></div>
+      <div class="ppow">⚔️ <span id="ppow">0</span></div>
+    </div>
+    <div style="display:flex;gap:4px"><div class="rpill">🪙<span id="sv">0</span></div><div class="rpill" style="color:#ffc040">👑<span id="gv">0</span></div></div>
+  </div>
+  <div id="srow"><div class="sbadge" id="sbadge">Stage 1-1</div><div style="display:flex;gap:3px" id="dots"></div></div>
+  <div id="ez">
+    <div class="ename" id="en">黄巾小卒</div>
+    <div class="hpw"><div class="hpb" id="hpb" style="width:100%"></div></div>
+    <div class="hptx" id="hpt">10 / 10</div>
+    <div class="nxtl" id="nxtl">→ Stage 1-2</div>
+  </div>
+  <div class="battle-area">
+    <div id="kna"></div><div id="hfield"></div>
+    <div id="ewrap"><div class="ehit" id="ehit"></div><div id="esvg"></div></div>
+    <div id="dc"></div><div id="sc2"></div>
+    <div class="sider">
+      <div class="spill dps"><div class="spl">DPS</div><div class="spv" id="dpsv">0/s</div></div>
+      <div class="spill cr"><div class="spl">暴击</div><div class="spv" id="crv">0%</div></div>
+    </div>
+    <div class="no-hero" id="no-hero">上阵武将后将显示在战场</div>
+  </div>
+  <div id="bot-panel">
+    <div id="adrow">
+      <div class="adb" id="ab-spd" onclick="watchAd('spd')">▶ ×2速度<span id="at-spd"></span></div>
+      <div class="adb" id="ab-clk" onclick="watchAd('clk')">▶ ×2点击<span id="at-clk"></span></div>
+      <div class="adb" id="ab-dps" onclick="watchAd('dps')">▶ ×2 DPS<span id="at-dps"></span></div>
+    </div>
+    <div id="upgarea">
+      <div class="utitle" onclick="toggleUpg()"><span>⬆ 强化属性</span><span id="ugico">▲</span></div>
+      <div id="upgwrap"><div id="upgrid"></div></div>
+    </div>
+    <div id="gsw">
+      <div class="garr L" id="gsL" style="display:none" onclick="scrollGS(-1)">‹</div>
+      <div id="gs"></div>
+      <div class="garr R" id="gsR" style="display:none" onclick="scrollGS(1)">›</div>
+    </div>
+  </div>
+  <div id="bnav">
+    <div class="bt act" id="bn-bat" onclick="tgPg('bat')"><div class="bico">⚔️</div><div class="blbl">战场</div></div>
+    <div class="bt lk" id="bn-gen" onclick="tgPg('gen')"><div class="bico">👥</div><div class="blbl">武将</div></div>
+    <div class="bt lk" id="bn-soc" onclick="tgPg('soc')"><div class="bico">💬</div><div class="blbl">社交</div></div>
+    <div class="bt lk" id="bn-tsk" onclick="tgPg('tsk')"><div class="bico">📋</div><div class="blbl">任务</div></div>
+    <div class="bt lk" id="bn-rnk" onclick="tgPg('rnk')"><div class="bico">🏆</div><div class="blbl">排行</div></div>
+  </div>
+  <div class="pg" id="pg-gen" style="background:linear-gradient(180deg,#060118,#130535 50%,#1a0828)">
+    <div class="pghdr"><div class="pgtitle">武将 · 招募 · 称号</div><div class="pgsub">上阵<span id="depcnt" style="color:#77ff77;font-weight:700;margin:0 3px">0</span>/8 · <span id="genpow" style="color:#ffaa44;font-weight:700">0</span></div></div>
+    <div class="stabs"><button class="stab act" id="gs-gen" onclick="switchGenSub('gen')">武将</button><button class="stab" id="gs-gac" onclick="switchGenSub('gac')">招募</button><button class="stab" id="gs-bon" onclick="switchGenSub('bon')">羁绊</button><button class="stab" id="gs-ttl" onclick="switchGenSub('ttl')">称号</button></div>
+    <div class="pgbody" id="gen-body" style="padding:0 11px"></div>
+  </div>
+  <div class="pg" id="pg-soc" style="display:flex;flex-direction:column">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,#06010e,#0e0320 50%,#180825);z-index:0;pointer-events:none"></div>
+    <div class="pghdr" style="position:relative;z-index:5">
+      <div class="pgtitle">社交</div>
+      <div style="display:flex;gap:3px">
+        <button class="stab act" id="ss-cht" onclick="switchSoc('cht')" style="flex:unset;padding:0 9px;font-size:9px;height:26px">聊天</button>
+        <button class="stab" id="ss-frd" onclick="switchSoc('frd')" style="flex:unset;padding:0 9px;font-size:9px;height:26px">好友</button>
+        <button class="stab" id="ss-trd" onclick="switchSoc('trd')" style="flex:unset;padding:0 9px;font-size:9px;height:26px">交易</button>
+      </div>
+    </div>
+    <div id="soc-body" style="display:flex;flex-direction:column;flex:1;overflow:hidden;position:relative;z-index:5;min-height:0"></div>
+  </div>
+  <div class="pg" id="pg-tsk" style="background:linear-gradient(180deg,#06010e,#0e0320 50%,#180825)">
+    <div class="pghdr"><div class="pgtitle">任务 · 签到</div><div class="pgsub">可领 👑<span id="clm-lbl" style="color:var(--au);font-weight:700">0</span></div></div>
+    <div class="pgbody" id="tsk-body" style="padding:0 11px"></div>
+  </div>
+  <div class="pg" id="pg-rnk" style="background:linear-gradient(180deg,#060118,#0e0325 50%,#060118)">
+    <div class="pghdr"><div class="pgtitle">天下排行</div><div class="pgsub">实时战力榜</div></div>
+    <div class="pgbody" id="rnk-body" style="padding:0 11px"></div>
+  </div>
+  <div class="pg" id="pg-profile" style="background:linear-gradient(180deg,#0d0508,#1e0c10 45%,#0d0508)">
+    <div class="pghdr"><div class="pgtitle">玩家界面</div><button class="btn gh" style="padding:3px 10px;height:28px;font-size:10px;flex:none" onclick="closePg('profile')">✕</button></div>
+    <div class="pgbody" id="prof-body" style="padding:0 13px"></div>
+  </div>
+</div>
+<!-- MODALS -->
+<div class="ov" id="mboss"><div class="mb" style="border-color:rgba(255,200,0,.6);text-align:center"><div style="font-size:34px;margin-bottom:7px">🎉</div><div class="mbt" style="color:#ffee44">Boss 击败！</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,200,0,.07);border:1.5px solid rgba(255,200,0,.25);border-radius:8px;padding:7px 12px;margin:7px 0"><div style="font-size:18px">🎴</div><div style="font-size:14px;font-weight:700;color:#ffee44">免费招募券 ×1</div></div><div class="mbs">武将招募系统解锁！</div><div class="brow"><button class="btn g" onclick="claimBoss()">领取 →</button></div></div></div>
+<div class="ov" id="mequip"><div class="mb" style="border-color:rgba(180,80,255,.55);text-align:center"><div style="font-size:32px;margin-bottom:7px" id="eico">⚔️</div><div class="mbt" style="color:#dd88ff" id="etitle">装备掉落！</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(120,40,200,.1);border:1.5px solid rgba(160,70,240,.25);border-radius:8px;padding:7px 12px;margin:7px 0"><div style="font-size:16px" id="eico2">🗡️</div><div style="font-size:13px;font-weight:700;color:#dd88ff" id="enm">精铁武器</div></div><div class="brow"><button class="btn g" onclick="hideMod('mequip');openPg('gen')">装备武将</button><button class="btn gh" onclick="hideMod('mequip')">稍后</button></div></div></div>
+<div class="ov" id="mreborn"><div class="mb" style="border:2px solid rgba(200,150,255,.75);text-align:center"><div style="font-size:32px;margin-bottom:8px">♾️</div><div class="mbt" style="color:#ddaaff;letter-spacing:3px">转生 · 轮回</div><div class="mbs" style="color:rgba(220,190,255,.85)" id="ll-reborn-sub">关卡越高转生，奖励越丰厚！</div><div style="background:rgba(120,80,200,.25);border:1.5px solid rgba(200,150,255,.4);border-radius:8px;padding:9px;margin:7px 0;font-size:9px;color:rgba(230,210,255,.85);line-height:1.7">🔄 重置：关卡进度、银币<br>✅ 保留：武将、装备<br>⭐ 奖励：永久战力+<span id="rbpct">10</span>%<br>💡 越迟转生奖励越高！</div><div class="brow"><button class="btn gh" style="background:rgba(100,80,150,.5);border:1.5px solid rgba(180,150,255,.5);color:rgba(220,200,255,.9)" onclick="hideMod('mreborn')">暂不转生</button><button class="btn p" style="background:rgba(140,0,230,.8);border:2px solid rgba(210,120,255,.8);color:#fff;font-weight:900" onclick="doReborn()">确认转生 ✨</button></div></div></div>
+<div class="ov" id="mref"><div class="mb" style="text-align:center"><div class="mbt">🔗 专属邀请码</div><div class="mbs">此码与账号绑定，分享给好友</div><div style="font-size:20px;font-weight:900;color:var(--au);letter-spacing:5px;margin:9px 0" id="refcode">CK3K-XXX</div><div style="font-size:9px;color:rgba(255,220,100,.7);background:rgba(100,60,5,.35);border:1px solid rgba(200,140,40,.3);border-radius:7px;padding:6px;margin-bottom:8px">好友输入此码，双方均获得<br>🎴 免费抽将卡 ×2 · 👑 ×100</div><div class="brow"><button class="btn g" onclick="copyRef()">📋 复制</button><button class="btn gh" onclick="hideMod('mref')">关闭</button></div></div></div>
+<div class="ov" id="mdel"><div class="mb" style="border-color:rgba(220,50,30,.5);text-align:center"><div style="font-size:30px;margin-bottom:7px">⚠️</div><div class="mbt" style="color:#ff8866">删除角色</div><div class="mbs">确认删除 <strong style="color:var(--au)" id="delcn">—</strong>？</div><div class="brow"><button class="btn gh" onclick="hideMod('mdel')">取消</button><button class="btn r" onclick="confirmDel()">确认删除</button></div></div></div>
+<div class="ov" id="mban"><div class="mb" style="border-color:rgba(255,40,40,.65);text-align:center"><div style="font-size:32px;margin-bottom:7px">🚫</div><div class="mbt" style="color:#ff4444">账号异常</div><div class="mbs" style="color:rgba(255,140,120,.85)">检测到数据异常，账号已暂时锁定。</div><div class="brow"><button class="btn r" onclick="hideMod('mban')">我知道了</button></div></div></div>
+<div class="ov" id="mgeq"><div class="mb"><div class="mbt" id="geqt">装备</div><div id="geqlist" style="max-height:220px;overflow-y:auto;margin:8px 0"></div><div class="brow"><button class="btn gh" onclick="hideMod('mgeq')">取消</button></div></div></div>
+<div class="ov" id="mtrd"><div class="mb" style="text-align:center"><div style="font-size:28px;margin-bottom:7px">⚔️</div><div class="mbt">确认交易</div><div class="mbs" style="color:rgba(220,200,255,.85)">双方已确认交易内容，请选择：</div><div class="brow"><button class="btn r" onclick="cancelTrade()">✕ 取消交易</button><button class="btn ad" onclick="completeTrade()">▶ 观看广告交换！</button></div></div></div>
+<div class="ov" id="mstrd"><div class="mb"><div class="mbt" id="strd-t">选择要交换的武将</div><div id="strd-list" style="max-height:200px;overflow-y:auto;margin:10px 0"></div><div class="brow"><button class="btn gh" onclick="hideMod('mstrd')">取消</button></div></div></div>
+<div class="ov" id="mpull" style="background:rgba(0,0,0,.92)">
+  <div style="width:92%;max-width:360px;margin:20px auto;background:rgba(8,3,20,.97);border:1.5px solid rgba(180,80,255,.55);border-radius:18px;padding:18px 14px">
+    <div style="font-size:16px;font-weight:700;color:#dd88ff;text-align:center;margin-bottom:10px">招募结果</div>
+    <div id="pull-cards" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:12px"></div>
+    <div id="pull-actions" style="display:none;flex-direction:column;gap:7px">
+      <div style="font-size:9px;color:rgba(200,150,255,.7);text-align:center;padding:5px;background:rgba(100,0,180,.18);border:1px solid rgba(180,80,255,.3);border-radius:7px">选择保留还是重抽（每次限1次）</div>
+      <div style="display:flex;gap:7px">
+        <button class="btn g" style="height:40px" onclick="keepResult()">✅ 保留结果</button>
+        <button class="btn ad" style="height:40px" id="rr-btn" onclick="gachaReroll()">▶ 看广告重抽</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+// ═══════════════════════════════
+// LANGUAGE / TRANSLATION
+// ═══════════════════════════════
+const I18={
+zh:{signin:'成功签到'},en:{signin:'Signed In!'},ja:{signin:'ログインボーナス！'},
+ko:{signin:'출석 완료!'},es:{signin:'¡Asistencia!'},fr:{signin:'Présence!'},ta:{signin:'வருகை!'}
+};
+let LANG='zh';
+function T(k){return(I18[LANG]||I18.zh)[k]||I18.zh[k]||k;}
+function setLang(l){LANG=l;goScr('sli');}
+
+// AVATARS
+const AVS=['🎖️','⚔️','🐉','🌟','🏯','🔴','👑','🪶','🌊','🦁','🐯','⚡','🛡️','🔥','✨'];
+let selAv=AVS[0];
+function buildAvPicker(cid){const c=document.getElementById(cid);if(!c)return;c.innerHTML='';AVS.forEach(av=>{const d=document.createElement('div');d.className='av-opt'+(av===selAv?' sel':'');d.textContent=av;d.onclick=()=>{selAv=av;buildAvPicker(cid);};c.appendChild(d);});}
+
+// GAME STATE
+const A={nm:'',rc:'',uid:'',chars:[null,null,null],pendDel:null,adsW:0,av:AVS[0]};
+const G={sv:0,gd:0,idx:0,hp:0,unlocked:false,fp:0,gads:0,pity:0,lastPull:null,rerolled:false,isPull10:false,coll:[],frags:{},inv:[],mats:{},reborns:0,rbBonus:1,rbTriggered:false,eqDone:false,todayClm:false,dayIdx:6,tp:{kill:0,pull:0,upg:0,earn:0,tkills:0,teq:0,lkill:0,lforge:0,lrecruit:0},tclm:{},achclm:{},title:null,usedCodes:[],usedRef:false,referrals:0,friends:[{nm:'赤壁英雄',fl:'🇲🇾',pow:120000,on:true},{nm:'卧龙传人',fl:'🇨🇳',pow:88000,on:false},{nm:'长坂英杰',fl:'🇸🇬',pow:165000,on:true}],boosts:{spd:{on:false,ends:0,u:0},clk:{on:false,ends:0,u:0},dps:{on:false,ends:0,u:0}},lastOnline:Date.now(),_acLast:0,_acTs:Date.now(),_acF:false,fgB:{c:0,r:0,s:0},mySlt:null,theirSlt:null,myConf:false,theirConf:false,upg:{click:{lv:1,base:35,mt:1.13,nic:'👊'},crit:{lv:0,base:450,mt:1.19,nic:'⚡'},critD:{lv:0,base:800,mt:1.23,nic:'💥'},dps:{lv:0,base:220,mt:1.16,nic:'🤖'},gold:{lv:0,base:900,mt:1.17,nic:'💰'}}};
+const UNM={zh:{click:'点击伤害',crit:'暴击率',critD:'暴击倍数',dps:'自动DPS',gold:'金币运'},en:{click:'Click',crit:'Crit',critD:'Multi',dps:'DPS',gold:'Gold'},ja:{click:'クリック',crit:'暴击',critD:'倍率',dps:'DPS',gold:'ゴールド'},ko:{click:'클릭',crit:'치명',critD:'배수',dps:'DPS',gold:'금화'},es:{click:'Clic',crit:'Crit',critD:'Multi',dps:'DPS',gold:'Oro'},fr:{click:'Clic',crit:'Crit',critD:'Multi',dps:'DPS',gold:'Or'},ta:{click:'கிளிக்',crit:'முக்கியம்',critD:'பெருக்கி',dps:'DPS',gold:'செல்வம்'}};
+function uNm(k){return(UNM[LANG]||UNM.zh)[k]||k;}
+
+// MATERIALS
+const MATS=[{id:'ore1',nm:'普通铁矿',ic:'🪨',g:0},{id:'ore2',nm:'中等精铁',ic:'⛏️',g:1},{id:'ore3',nm:'高级玄铁',ic:'🔩',g:2},{id:'ore4',nm:'特级神铁',ic:'💎',g:3},{id:'ore5',nm:'神级天铁',ic:'⚡',g:4}];
+const SMELT_RATES=[1,.9,.8,.7,.6,.5,.4,.35,.3,.25];
+const SMELT_MAT=[0,0,1,1,2,2,3,3,4,4];
+function matCnt(id){return G.mats[id]||0;}
+function tryDropMat(){if(Math.random()>.25)return;const big=Math.floor(G.idx/10);const m=MATS[Math.min(4,Math.floor(big/3*Math.random()))];G.mats[m.id]=(G.mats[m.id]||0)+1;toast('gld','📦 '+m.nm,'× 1',2000);}
+
+// GENERAL DATA
+const GDATA={'赵云':{wu:96,zhi:72,zh:60},'关羽':{wu:98,zhi:75,zh:68},'诸葛亮':{wu:42,zhi:100,zh:98},'曹操':{wu:80,zhi:96,zh:100},'周瑜':{wu:78,zhi:98,zh:80},'张飞':{wu:99,zhi:38,zh:35},'吕布':{wu:100,zhi:55,zh:40},'司马懿':{wu:65,zhi:99,zh:95},'孙策':{wu:94,zhi:72,zh:65},'黄忠':{wu:88,zhi:62,zh:55},'马超':{wu:90,zhi:55,zh:45},'魏延':{wu:82,zhi:58,zh:42},'张辽':{wu:89,zhi:66,zh:58},'典韦':{wu:92,zhi:36,zh:32},'夏侯惇':{wu:87,zhi:50,zh:48},'太史慈':{wu:86,zhi:62,zh:52},'陆逊':{wu:72,zhi:95,zh:88},'庞统':{wu:55,zhi:97,zh:85},'姜维':{wu:85,zhi:88,zh:72},'荀彧':{wu:32,zhi:98,zh:100},'郭嘉':{wu:28,zhi:97,zh:98},'廖化':{wu:68,zhi:45,zh:40},'关平':{wu:70,zhi:48,zh:42},'凌统':{wu:73,zhi:52,zh:44},'文聘':{wu:74,zhi:55,zh:50},'徐晃':{wu:79,zhi:60,zh:55},'黄盖':{wu:76,zhi:55,zh:52},'周泰':{wu:74,zhi:42,zh:40},'马良':{wu:30,zhi:75,zh:80}};
+const ETYPES=[{k:'weapon',nm:'武器',ic:'⚔️'},{k:'armor',nm:'防具',ic:'🛡️'},{k:'mount',nm:'坐骑',ic:'🐎'},{k:'tome',nm:'卷轴',ic:'📜'}];
+const EN2={c:'普通',r:'精铁',s:'玄铁',ss:'神铁'};
+const FBASE={c:.95,r:.70,s:.40};
+const GBG={ss:'linear-gradient(155deg,#1a0845,#380890)',s:'linear-gradient(155deg,#08082a,#141870)',r:'linear-gradient(155deg,#05120a,#0a2a0c)',c:'linear-gradient(155deg,#101010,#1e1e20)'};
+const PSS=[{n:'赵云',g:'ss',ic:'🌟'},{n:'关羽',g:'ss',ic:'🔴'},{n:'诸葛亮',g:'ss',ic:'🪶'},{n:'曹操',g:'ss',ic:'🖤'},{n:'周瑜',g:'ss',ic:'🌊'},{n:'张飞',g:'ss',ic:'💪'},{n:'吕布',g:'ss',ic:'⚡'},{n:'司马懿',g:'ss',ic:'🌑'}];
+const PS=[{n:'马超',g:'s',ic:'🐎'},{n:'黄忠',g:'s',ic:'🏹'},{n:'魏延',g:'s',ic:'⚔️'},{n:'张辽',g:'s',ic:'🛡️'},{n:'典韦',g:'s',ic:'💪'},{n:'夏侯惇',g:'s',ic:'👁️'},{n:'太史慈',g:'s',ic:'🎯'},{n:'陆逊',g:'s',ic:'📖'},{n:'庞统',g:'s',ic:'🦜'},{n:'姜维',g:'s',ic:'⚡'},{n:'荀彧',g:'s',ic:'📜'},{n:'郭嘉',g:'s',ic:'🌙'}];
+const PR=[{n:'廖化',g:'r',ic:'🗡️'},{n:'关平',g:'r',ic:'🏮'},{n:'凌统',g:'r',ic:'🌙'},{n:'文聘',g:'r',ic:'🛡️'},{n:'徐晃',g:'r',ic:'🪓'},{n:'黄盖',g:'r',ic:'🔥'},{n:'周泰',g:'r',ic:'🛡️'},{n:'马良',g:'r',ic:'📖'},{n:'乐进',g:'r',ic:'⚔️'},{n:'张郃',g:'r',ic:'🗡️'}];
+const PC=[{n:'陈到',g:'c',ic:'⚔️'},{n:'周仓',g:'c',ic:'⛏️'},{n:'傅士仁',g:'c',ic:'📜'},{n:'糜芳',g:'c',ic:'💰'},{n:'潘璋',g:'c',ic:'🗡️'},{n:'蒋钦',g:'c',ic:'🌊'}];
+function pullCard(ss){G.pity++;if(G.pity>=80){G.pity=0;return PSS[rnd(PSS.length)];}const r=Math.random()*100;if(ss&&r<.5)return PSS[rnd(PSS.length)];if(r<12)return PS[rnd(PS.length)];if(r<50)return PR[rnd(PR.length)];return PC[rnd(PC.length)];}
+function addGen(h){const ex=G.coll.find(g=>g.nm===h.n);if(ex){G.frags[h.n]=(G.frags[h.n]||0)+5;return false;}const s=GDATA[h.n]||{wu:50,zhi:50,zh:50};G.coll.push({nm:h.n,g:h.g,ic:h.ic,wu:s.wu,zhi:s.zhi,zh:s.zh,lv:1,dep:false,equip:{weapon:null,armor:null,mount:null,tome:null},advanced:0,ascended:false});return true;}
+
+// BONDS
+const BONDS=[{nm:'桃园结义',ic:'🍑',mems:['关羽','张飞'],ef:{wu:30,zhi:10,zh:20},aoe:0,crit:5,gold:8},{nm:'五虎上将',ic:'⚔️',mems:['赵云','关羽','张飞','马超','黄忠'],ef:{wu:50,zhi:10,zh:10},aoe:10,crit:5,gold:0},{nm:'龙胆常胜',ic:'🐉',mems:['赵云','诸葛亮'],ef:{wu:20,zhi:40,zh:0},aoe:5,crit:0,gold:0},{nm:'魏之虎将',ic:'🐯',mems:['典韦','张辽','夏侯惇'],ef:{wu:45,zhi:0,zh:0},aoe:0,crit:8,gold:0},{nm:'东吴双璧',ic:'🌊',mems:['周瑜','陆逊'],ef:{wu:0,zhi:55,zh:0},aoe:8,crit:0,gold:0},{nm:'三国鼎立',ic:'🌍',mems:['曹操','关羽','周瑜'],ef:{wu:25,zhi:25,zh:25},aoe:12,crit:0,gold:15},{nm:'蜀汉三杰',ic:'🛡️',mems:['赵云','诸葛亮','关羽'],ef:{wu:20,zhi:30,zh:0},aoe:8,crit:3,gold:10},{nm:'神射双雄',ic:'🏹',mems:['黄忠','马超'],ef:{wu:30,zhi:15,zh:0},aoe:6,crit:6,gold:0}];
+function getBonds(){let wu=0,zhi=0,zh=0,aoe=0,crit=0,gold=0;const nms=G.coll.filter(g=>g.dep).map(g=>g.nm);BONDS.forEach(b=>{if(b.mems.every(m=>nms.includes(m))){wu+=b.ef.wu||0;zhi+=b.ef.zhi||0;zh+=b.ef.zh||0;aoe+=b.aoe||0;crit+=b.crit||0;gold+=b.gold||0;}});return{wu,zhi,zh,aoe,crit,gold};}
+
+// TITLES
+const TITLES=[
+  {id:'nc',nm:'⚔️ 新手将领',desc:'创建角色后获得',unlock:'自动解锁',bon:{},ok:()=>true},
+  {id:'k100',nm:'💀 百战将军',desc:'击杀100只怪物',unlock:'击杀满100只',bon:{wu:5},ok:()=>(G.tp.tkills||0)>=100},
+  {id:'k500',nm:'🗡️ 千战猛将',desc:'击杀500只怪物',unlock:'击杀满500只',bon:{wu:10,zh:5},ok:()=>(G.tp.tkills||0)>=500},
+  {id:'k2k',nm:'☠️ 万夫莫敌',desc:'击杀2000只怪物',unlock:'击杀满2000只',bon:{wu:20,zhi:5,zh:10},ok:()=>(G.tp.tkills||0)>=2000},
+  {id:'r5',nm:'🎴 军师之道',desc:'拥有5位武将',unlock:'招募5位武将',bon:{zhi:10,zh:5},ok:()=>G.coll.length>=5},
+  {id:'dep5',nm:'🏯 兵家之道',desc:'同时上阵5位武将',unlock:'同时上阵5位',bon:{wu:5,zhi:5,zh:5},ok:()=>depCount()>=5},
+  {id:'rb1',nm:'♾️ 轮回归来',desc:'完成第1次转生',unlock:'在排行界面转生1次',bon:{wu:10,zhi:10,zh:10},ok:()=>G.reborns>=1},
+  {id:'rb3',nm:'⭐ 三世英雄',desc:'完成第3次转生',unlock:'在排行界面转生3次',bon:{wu:25,zhi:25,zh:25},ok:()=>G.reborns>=3},
+  {id:'p10k',nm:'💎 名将之威',desc:'总战力达10,000',unlock:'战力达10,000',bon:{wu:15,zhi:15,zh:15},ok:()=>calcPow()>=10000},
+  {id:'ss1',nm:'🌟 天降将星',desc:'拥有SS级武将',unlock:'招募到任意SS武将',bon:{wu:20,zhi:20,zh:10},ok:()=>G.coll.some(g=>g.g==='ss')},
+  {id:'ref3',nm:'🔗 军事联盟',desc:'成功转介绍3位玩家',unlock:'转介绍3人(需先看10次广告)',bon:{wu:15,zhi:15,zh:15},ok:()=>(G.referrals||0)>=3},
+];
+
+// GIFT CODES
+const GCODES={'sanguo2026':{fp:1,msg:'免费抽将卡 ×1'},'bestclicker':{fp:2,msg:'免费抽将卡 ×2'},'jw666':{gd:500,msg:'金币 ×500'},'yscy666':{gd:500,msg:'金币 ×500'},'jw888':{gd:1000,msg:'金币 ×1000'},'yscy888':{gd:1000,msg:'金币 ×1000'},'WELCOME':{gd:200,sv:5000,msg:'👑×200 · 🪙×5000'}};
+
+// LEADERBOARD
+const LBR=(()=>{const ns=['赤壁英雄','长坂英杰','虎豹骑士','卧龙传人','关门大将','五虎先锋','吕奉先传','孔明弟子','子龙白马','翼德猛将','孟德主公','仲谋少主'];const cs=[{f:'🇲🇾',n:'马来西亚'},{f:'🇨🇳',n:'中国'},{f:'🇸🇬',n:'新加坡'},{f:'🇹🇼',n:'台湾'},{f:'🇯🇵',n:'日本'},{f:'🇰🇷',n:'韩国'},{f:'🇺🇸',n:'美国'},{f:'🇹🇭',n:'泰国'}];const gp=[30000,28000,25000,22000,18000,15000,12000,9000,7000,5000,3000,2000];const tp=[180000,165000,142000,128000,105000,88000,72000,60000,45000,32000,22000,14000];const rf=[8,6,5,4,3,3,2,2,1,1,1,0];return ns.map((nm,i)=>{const c=cs[i%cs.length];return{nm,fl:c.f,cn:c.n,gp:gp[i]||1000,tp:tp[i]||1000,st:`Stage ${Math.max(1,12-i)}-${1+Math.floor(Math.random()*9)}`,cnt:Math.max(1,28-i*2),ref:rf[i]||0,banned:false};});})();
+
+// DAILY DATA
+const DR=[{ic:'🪙',vl:'2K银',sv:2000},{ic:'👑',vl:'×30',gd:30},{ic:'🪙',vl:'5K银',sv:5000},{ic:'💎',vl:'×50👑',gd:50},{ic:'🪙',vl:'10K银',sv:10000},{ic:'👑',vl:'×80',gd:80},{ic:'🎴',vl:'招募×5',fp:5}];
+const DT=[{ic:'⚔️',nm:'今日击杀100只怪',k:'kill',max:100,gd:30},{ic:'🎴',nm:'进行1次招募',k:'pull',max:1,gd:20},{ic:'⬆️',nm:'升级属性3次',k:'upg',max:3,gd:25},{ic:'🪙',nm:'赚取1000银币',k:'earn',max:1000,gd:15}];
+const LT=[{ic:'⚔️',nm:'击杀500只怪物',k:'lkill',max:500,gd:5,desc:'👑×5'},{ic:'⚒️',nm:'合成3件装备',k:'lforge',max:3,desc:'随机装备'},{ic:'🎴',nm:'招募10个武将',k:'lrecruit',max:10,desc:'随机武将'}];
+const AchStage=[{s:10,gd:100},{s:50,gd:120},{s:100,gd:140},{s:200,gd:200},{s:500,gd:400}];
+const AchGen=[{c:1,gd:50},{c:5,gd:150},{c:10,gd:200},{c:18,gd:300},{c:38,gd:1000}];
+const AchEq=[{c:1,gd:50},{c:5,gd:150},{c:10,gd:300}];
+const AchPow=[{p:1000,gd:50},{p:10000,gd:200},{p:100000,gd:1000}];
+
+// CHAT
+const CHAT={world:[{fr:'赤壁英雄',fl:'🇲🇾',ms:'大家好！谁有转生心得？',tm:'12:05'},{fr:'卧龙传人',fl:'🇨🇳',ms:'Stage 100 再转生，奖励最佳！',tm:'12:06'},{fr:'长坂英杰',fl:'🇸🇬',ms:'五虎上将羁绊真的很强！',tm:'12:08'}],cn:[{fr:'长坂英杰',fl:'🇸🇬',ms:'新加坡玩家在吗？',tm:'11:50'}],priv:{}};
+let chatMode='world',socSub='cht',genSub='gen',tskSub='daily',rnkMode='pow';
+
+// ENEMY SVGs
+const ESVG=[
+  `<svg width="46" height="58" viewBox="0 0 46 58"><ellipse cx="23" cy="55" rx="11" ry="3" fill="rgba(0,0,0,.4)"/><path d="M5 56L9 37Q23 30 37 37L41 56Z" fill="#4a2800"/><rect x="13" y="29" width="20" height="4.5" rx="2" fill="#c8c800"/><ellipse cx="23" cy="17" rx="10" ry="11" fill="#c8a070"/><rect x="13" y="12" width="20" height="4.5" rx="2" fill="#d0d000"/><ellipse cx="19" cy="18" rx="2.5" ry="2.3" fill="#14100a"/><ellipse cx="27" cy="18" rx="2.5" ry="2.3" fill="#14100a"/><path d="M16 24Q23 28 30 24Q28 32 23 33Z" fill="#3a1a08"/><line x1="37" y1="54" x2="41" y2="10" stroke="#6a5040" stroke-width="1.8"/><path d="M38 12L43 14.5L40.5 19L35.5 16.5Z" fill="#888"/></svg>`,
+  `<svg width="46" height="58" viewBox="0 0 46 58"><ellipse cx="23" cy="55" rx="11" ry="3" fill="rgba(0,0,0,.4)"/><path d="M5 56L9 37Q23 30 37 37L41 56Z" fill="#1a2a4a"/><rect x="10" y="29" width="26" height="5" rx="2" fill="#4444aa"/><ellipse cx="23" cy="17" rx="10" ry="11" fill="#b0a080"/><rect x="11" y="12" width="24" height="5" rx="2.5" fill="#4444aa"/><ellipse cx="18" cy="18" rx="2.5" ry="2.3" fill="#14100a"/><ellipse cx="28" cy="18" rx="2.5" ry="2.3" fill="#14100a"/><path d="M16 24Q23 28 30 24Q28 32 23 33Z" fill="#3a2808"/><line x1="37" y1="54" x2="44" y2="8" stroke="#8888cc" stroke-width="2"/><path d="M40 9L46 13L43 19L37 15Z" fill="#aaaaee"/></svg>`,
+  `<svg width="50" height="62" viewBox="0 0 50 62"><ellipse cx="25" cy="59" rx="12" ry="3" fill="rgba(0,0,0,.4)"/><path d="M5 60L10 40Q25 32 40 40L45 60Z" fill="#2a1a08"/><rect x="11" y="32" width="28" height="6" rx="2.5" fill="#cc8800"/><ellipse cx="25" cy="18" rx="12" ry="13" fill="#c89060"/><rect x="11" y="12" width="28" height="6" rx="3" fill="#aa6600"/><ellipse cx="20" cy="19" rx="2.8" ry="2.5" fill="#14100a"/><ellipse cx="30" cy="19" rx="2.8" ry="2.5" fill="#14100a"/><path d="M17 27Q25 32 33 27Q31 37 25 38Z" fill="#3a1a08"/><line x1="40" y1="58" x2="46" y2="8" stroke="#885500" stroke-width="2.5"/><path d="M43 10L50 14L47 22L40 18Z" fill="#cc8800"/></svg>`
+];
+function spawnEnemy(){const w=document.getElementById('ewrap');if(!w)return;const et=Math.floor(G.idx/10)%ESVG.length;w.style.opacity=0;w.style.transform='scale(.5)';document.getElementById('esvg').innerHTML=ESVG[et];let op=0;const iv=setInterval(()=>{op+=.12;w.style.opacity=Math.min(1,op);w.style.transform=`scale(${Math.min(1,.5+op*.5)})`;if(op>=1){clearInterval(iv);w.style.opacity=1;w.style.transform='';}},30);}
+function enemyDie(cb){const w=document.getElementById('ewrap');if(!w)return cb&&cb();let op=1,ang=0;const iv=setInterval(()=>{op-=.1;ang+=8;w.style.opacity=Math.max(0,op);w.style.transform=`rotate(${ang}deg) translateY(${(1-op)*20}px)`;if(op<=0){clearInterval(iv);w.style.opacity=0;w.style.transform='';setTimeout(cb,80);}},30);}
+
+// HELPERS
+function rnd(n){return Math.floor(Math.random()*n);}
+function fmt(n){if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return Math.round(n)+'';}
+function goScr(id){['sl','sli','scs','scc'].forEach(s=>{const e=document.getElementById(s);if(e){e.style.display='none';e.classList.remove('on');}});const gameEl=document.getElementById('game');if(gameEl&&id&&id!=='game')gameEl.style.display='none';if(id&&id!=='game'){const e=document.getElementById(id);if(e){e.style.display='flex';e.style.flexDirection='column';e.style.flex='1';e.classList.add('on');}}}
+function showMod(id){document.getElementById(id)?.classList.add('on');}
+function hideMod(id){document.getElementById(id)?.classList.remove('on');}
+function shake(id){const e=document.getElementById(id);if(!e)return;e.style.animation='shk .3s ease';setTimeout(()=>e.style.animation='',350);}
+document.head.insertAdjacentHTML('beforeend','<style>@keyframes shk{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-5px);}40%,80%{transform:translateX(5px);}}</style>');
+function toast(tp,title,msg,dur=2500){const w=document.getElementById('TW');if(!w)return;const d=document.createElement('div');d.className='tos '+tp;d.style.setProperty('--d',(dur/1000)+'s');d.innerHTML=`<div class="tt">${{ok:'✅',w:'⚠️',gld:'💰','':`ℹ️`}[tp]||'ℹ️'} ${title}</div><div class="tm">${msg}</div>`;w.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>{if(d.parentElement)d.remove();},dur+300);}
+
+// COMPUTED STATS
+function getTB(){const t=TITLES.find(t=>t.id===G.title);return t?t.bon:{wu:0,zhi:0,zh:0};}
+function clickDmg(){let base=G.upg.click.lv;const b=getBonds(),t=getTB();G.coll.filter(g=>g.dep).forEach(g=>{base*=(1+g.wu*(1+((b.wu||0)+(t.wu||0))/100)*.001);});return base*(G.boosts.clk.on?2:1)*G.rbBonus;}
+function autoDPS(){let base=G.upg.dps.lv*.5;const b=getBonds(),t=getTB();G.coll.filter(g=>g.dep).forEach(g=>{base*=(1+g.zhi*(1+((b.zhi||0)+(t.zhi||0))/100)*.001);});return base*(G.boosts.dps.on?2:1)*G.rbBonus;}
+function critCh(){const b=getBonds();return Math.min((G.upg.crit.lv*.005)+(b.crit*.01),.75);}
+function critM(){return 1.2+G.upg.critD.lv*.5;}
+function upgC(k){const u=G.upg[k];return Math.floor(u.base*Math.pow(u.mt,u.lv));}
+function svBonus(){let b=0;const bd=getBonds(),t=getTB();G.coll.filter(g=>g.dep).forEach(g=>{b+=g.zh*(1+((bd.zh||0)+(t.zh||0))/100)*.001;});b+=bd.gold/100;return 1+b;}
+function calcGenPow(g){const base={ss:30000,s:8000,r:2000,c:500}[g.g]||500;const sp=g.wu*5+g.zhi+Math.floor(g.zh/5)*2;let eq=0;Object.values(g.equip||{}).forEach(e=>{if(e)eq+=({ss:3000,s:800,r:200,c:50}[e.grade]||0)*(1+(e.lv-1)*.15);});return Math.round((base+sp+eq)*(1+(g.lv-1)*.01)*(1+(g.advanced||0)*.05)*G.rbBonus);}
+function calcPow(){const cp=G.upg.click.lv*5+G.upg.crit.lv*8+G.upg.critD.lv*12+G.upg.dps.lv;return Math.round((cp+G.coll.reduce((a,g)=>a+calcGenPow(g),0))*G.rbBonus);}
+function depCount(){return G.coll.filter(g=>g.dep).length;}
+function rebornThreshold(){return(G.reborns+1)*100;}
+function calcRebornBonus(){const stageBonus=Math.min(5,Math.floor((G.idx/10)/rebornThreshold()*3));return 0.10+(G.reborns*0.05)+(stageBonus*0.02);}
+
+// STAGE SYSTEM
+const EMAP={0:['黄巾小卒','黄巾小卒','黄巾小卒','黄巾小卒','黄巾小卒','黄巾小卒','黄巾小卒','黄巾小卒','黄巾小卒','★ 张角 · Boss'],1:['官军士卒','官军士卒','官军士卒','官军士卒','官军士卒','官军士卒','官军士卒','官军士卒','官军士卒','★ 皇甫嵩 · Boss'],2:['西凉铁骑','西凉铁骑','西凉铁骑','西凉铁骑','西凉铁骑','西凉铁骑','西凉铁骑','西凉铁骑','西凉铁骑','★ 董卓 · Boss'],3:['吴军锐士','吴军锐士','吴军锐士','吴军锐士','吴军锐士','吴军锐士','吴军锐士','吴军锐士','吴军锐士','★ 孙策 · Boss'],4:['曹魏精兵','曹魏精兵','曹魏精兵','曹魏精兵','曹魏精兵','曹魏精兵','曹魏精兵','曹魏精兵','曹魏精兵','★ 曹操 · Boss'],5:['并州狼骑','并州狼骑','并州狼骑','并州狼骑','并州狼骑','并州狼骑','并州狼骑','并州狼骑','并州狼骑','★ 吕布 · Boss']};
+function getSD(i){const big=Math.floor(i/10),sub=i%10;const hp=Math.round(10*Math.pow(1.12,big))*(sub===9?1.2:1);const svB=Math.max(1,Math.ceil(Math.sqrt(hp)*1.2));return{big:big+1,sub:sub+1,nm:(EMAP[big%6]||EMAP[0])[sub],hp:Math.round(hp),sv:sub===9?svB*6:svB,boss:sub===9,tot:i+1};}
+function gS(){return getSD(G.idx);}function nS(){return getSD(G.idx+1);}
+function rSv(st){return Math.max(1,Math.round(st.sv*(.85+Math.random()*.3)*svBonus()));}
+
+// LOGIN & ACCOUNT
+function doLogin(){const id=document.getElementById('li').value.trim(),pw=document.getElementById('lp').value.trim();if(!id){shake('li');return;}if(!pw){shake('lp');return;}setupAcc(id);}
+function doReg(){const id=document.getElementById('li').value.trim();if(!id){shake('li');return;}setupAcc(id);}
+function doTP(){setupAcc('Player_'+Math.random().toString(36).slice(2,6).toUpperCase());}
+function setupAcc(id){A.nm=id.length>8?id.slice(0,8)+'…':id;A.rc='CK3K-'+Math.random().toString(36).slice(2,6).toUpperCase().slice(0,5);A.uid='CK-'+Math.floor(Math.random()*90000+10000);A.av=selAv;A.chars=[{nm:'天下霸主',st:'Stage 2-3',rb:0,av:'🎖️'},null,null];document.getElementById('aav').textContent=A.av;document.getElementById('anm').textContent=A.nm;document.getElementById('auid').textContent='UID: '+A.uid;document.getElementById('refcode').textContent=A.rc;renderSlots();goScr('scs');}
+function renderSlots(){const c=document.getElementById('cslots');c.innerHTML='';A.chars.forEach((ch,i)=>{const s=document.createElement('div');if(ch){s.style.cssText='border-radius:12px;border:1.5px solid rgba(200,140,40,.3);overflow:hidden;background:rgba(12,6,4,.95);margin-bottom:7px';s.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:11px 13px"><div style="width:44px;height:44px;border-radius:9px;background:rgba(80,40,160,.4);border:1.5px solid rgba(160,80,255,.4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${ch.av||'🎖️'}</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:rgba(245,235,205,.95);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ch.nm}</div><div style="display:flex;gap:4px;margin-top:4px"><div style="font-size:8px;padding:1px 6px;border-radius:4px;background:rgba(100,60,10,.45);border:1px solid rgba(200,140,40,.35);color:rgba(225,165,45,.85)">${ch.st}</div><div style="font-size:8px;padding:1px 6px;border-radius:4px;background:rgba(140,20,10,.3);border:1px solid rgba(220,50,30,.4);color:#ffbb99">转生${ch.rb}次</div></div></div><div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0"><button style="padding:6px 12px;border-radius:7px;background:linear-gradient(135deg,#6a4010,#c8972a);border:1.5px solid rgba(220,160,40,.7);color:#1a0c04;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer" onclick="enterGame(${i})">进入</button><button style="padding:4px 9px;border-radius:6px;background:rgba(140,20,10,.3);border:1.5px solid rgba(220,50,30,.45);color:#ffbb99;font-size:9px;font-family:inherit;cursor:pointer" onclick="askDel(${i})">删除</button></div></div>`;}else{s.style.cssText='border-radius:12px;border:1.5px dashed rgba(200,140,40,.25);background:rgba(8,4,2,.65);margin-bottom:7px';s.innerHTML=`<div style="padding:16px 13px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer" onclick="goScr('scc');buildAvPicker('av-picker')"><div style="width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(200,140,40,.35);display:flex;align-items:center;justify-content:center;font-size:16px;color:rgba(200,140,40,.45)">＋</div><div style="font-size:12px;color:rgba(200,140,40,.5);letter-spacing:1px">创建角色 ${i+1}</div></div>`;}c.appendChild(s);});}
+function askDel(i){A.pendDel=i;document.getElementById('delcn').textContent=A.chars[i]?.nm||'—';showMod('mdel');}
+function confirmDel(){if(A.pendDel===null)return;A.chars[A.pendDel]=null;hideMod('mdel');A.pendDel=null;renderSlots();}
+function createChar(){const nm=document.getElementById('ccn').value.trim();if(!nm||nm.length<2){shake('ccn');return;}const idx=A.chars.indexOf(null);if(idx===-1)return;A.chars[idx]={nm,st:'Stage 1-1',rb:0,av:selAv};resetGame(nm);renderSlots();startGame(nm);}
+async function enterGame(i){const ch=A.chars[i];if(!ch)return;resetGame(ch.nm);await loadGame();startGame(ch.nm);}
+function resetGame(nm){Object.assign(G,{sv:0,gd:0,idx:0,unlocked:false,fp:0,gads:0,pity:0,lastPull:null,rerolled:false,isPull10:false,coll:[],frags:{},inv:[],mats:{},reborns:0,rbBonus:1,rbTriggered:false,eqDone:false,todayClm:false,dayIdx:6,tp:{kill:0,pull:0,upg:0,earn:0,tkills:0,teq:0,lkill:0,lforge:0,lrecruit:0},tclm:{},achclm:{},title:'nc',usedCodes:[],usedRef:false,referrals:0,mySlt:null,theirSlt:null,myConf:false,theirConf:false,boosts:{spd:{on:false,ends:0,u:0},clk:{on:false,ends:0,u:0},dps:{on:false,ends:0,u:0}},lastOnline:Date.now(),_acLast:0,_acTs:Date.now(),_acF:false,fgB:{c:0,r:0,s:0}});Object.keys(G.upg).forEach(k=>{G.upg[k].lv=k==='click'?1:0;});G.hp=gS().hp;}
+function startGame(nm){goScr('');const game=document.getElementById('game');game.style.display='flex';game.style.flexDirection='column';game.style.flex='1';game.style.position='relative';document.getElementById('pname').childNodes[0].textContent=nm+' ';document.getElementById('aav').textContent=A.av||'🎖️';unlockBtns(G.unlocked);updateUI();openPg('bat');spawnEnemy();processOffline();startDPS();setTimeout(()=>toast('','⚔️','上阵武将后将显示在战场',4000),600);buildAvPicker('av-picker');}
+function unlockBtns(all){['bn-gen','bn-soc','bn-tsk','bn-rnk'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk',!all);});document.getElementById('bn-bat').classList.remove('lk');}
+function copyRef(){toast('','📋',A.rc,2000);hideMod('mref');}
+function updateTitleBadge(){const t=TITLES.find(t=>t.id===G.title);const tb=document.getElementById('ptbadge');if(t&&tb){tb.textContent=t.nm.replace(/^.+ /,'');tb.style.display='';}else if(tb)tb.style.display='none';}
+
+// PAGE SYSTEM
+let curPg=null;
+function openPg(id){if(id==='bat'){closePg(curPg);return;}document.querySelectorAll('.pg').forEach(p=>p.classList.remove('open'));document.querySelectorAll('.bt').forEach(b=>b.classList.remove('act'));curPg=id;document.getElementById('pg-'+id)?.classList.add('open');document.getElementById('bn-'+id)?.classList.add('act');document.getElementById('bn-bat').classList.toggle('act',!id||id==='bat');if(id==='gen')buildGens();if(id==='soc')buildSoc();if(id==='tsk')buildTsk();if(id==='rnk')buildRnk();if(id==='profile')buildProf();}
+function closePg(id){document.getElementById('pg-'+(id||''))?.classList.remove('open');document.querySelectorAll('.bt').forEach(b=>b.classList.remove('act'));document.getElementById('bn-bat').classList.add('act');curPg=null;}
+function tgPg(id){if(curPg===id){closePg(id);}else{openPg(id);}}
+
+// BATTLE UI
+let upgOpen=true;
+function toggleUpg(){upgOpen=!upgOpen;document.getElementById('upgwrap').style.display=upgOpen?'block':'none';document.getElementById('ugico').textContent=upgOpen?'▲':'▼';}
+function updateUI(){const st=gS(),ns=nS(),tp=calcPow();document.getElementById('sbadge').textContent=`Stage ${st.big}-${st.sub}`;document.getElementById('en').textContent=st.nm;const hp=Math.max(0,G.hp);document.getElementById('hpb').style.width=(hp/st.hp*100)+'%';document.getElementById('hpt').textContent=fmt(hp)+' / '+fmt(st.hp);document.getElementById('nxtl').textContent=`→ Stage ${ns.big}-${ns.sub} · HP ${fmt(ns.hp)}`;document.getElementById('sv').textContent=fmt(G.sv);document.getElementById('gv').textContent=fmt(G.gd);document.getElementById('ppow').textContent=tp.toLocaleString();document.getElementById('dpsv').textContent=fmt(autoDPS())+'/s';document.getElementById('crv').textContent=(critCh()*100).toFixed(1)+'%';buildDots();buildUpgrid();buildGS();buildHF();updateBoostUI();if(curPg==='gen'){const dc=document.getElementById('depcnt');if(dc)dc.textContent=depCount();const gp=document.getElementById('genpow');if(gp)gp.textContent=tp.toLocaleString();}}
+function buildDots(){const st=gS(),dc=document.getElementById('dots');dc.innerHTML='';for(let i=0;i<10;i++){const d=document.createElement('div');d.className='dot'+(i<st.sub-1?' d':i===st.sub-1?' c':i===9?' b':'');dc.appendChild(d);}}
+function buildUpgrid(){const g=document.getElementById('upgrid');if(!g)return;g.innerHTML='';const ds={click:l=>`+${l}点`,crit:l=>`${(l*.5).toFixed(1)}%`,critD:l=>`×${(1.2+l*.5).toFixed(1)}`,dps:l=>`+${(l*.5).toFixed(1)}/s`,gold:l=>`金+${l*8}%`};Object.entries(G.upg).forEach(([k,u])=>{const cost=upgC(k),can=G.sv>=cost;const b=document.createElement('div');b.className='ub'+(can?'':' cant');b.innerHTML=`<div class="uico">${u.nic}</div><div class="uinf"><div class="unm">${uNm(k)} Lv.${u.lv}</div><div class="ueff">${ds[k](u.lv)}</div></div><div class="ucst">🪙${fmt(cost)}</div>`;if(can)b.onclick=()=>{if(G.sv<upgC(k))return;G.sv-=upgC(k);G.upg[k].lv++;G.tp.upg=Math.min(3,(G.tp.upg||0)+1);updateUI();};g.appendChild(b);});}
+function genSVG(g,w,h){const a={ss:'#4a3a7a',s:'#1a3a8a',r:'#2a3a10',c:'#181820'}[g.g]||'#181820';const f={ss:'#c0a070',s:'#c8a878',r:'#b89060',c:'#b08060'}[g.g]||'#b08060';const W=46,H=58;return `<svg width="${w}" height="${h}" viewBox="0 0 ${W} ${H}"><ellipse cx="${W/2}" cy="${H-2}" rx="10" ry="2.5" fill="rgba(0,0,0,.3)"/><path d="M5 ${H-2}L9 ${H*.65}Q${W/2} ${H*.55} ${W-9} ${H*.65}L${W-5} ${H-2}Z" fill="${a}"/><ellipse cx="${W/2}" cy="${H*.3}" rx="10.5" ry="11.5" fill="${f}"/><ellipse cx="${W/2-6}" cy="${H*.32}" rx="2.8" ry="2.5" fill="#14100a"/><ellipse cx="${W/2+6}" cy="${H*.32}" rx="2.8" ry="2.5" fill="#14100a"/></svg>`;}
+const HS=[.5,.55,.62,.70,.77,.82,.78,.72];
+function buildHF(){const f=document.getElementById('hfield');if(!f)return;const dep=G.coll.filter(g=>g.dep);const nh=document.getElementById('no-hero');if(!dep.length){f.innerHTML='';if(nh)nh.style.display='block';return;}if(nh)nh.style.display='none';f.innerHTML='';dep.slice(0,8).forEach((g,i)=>{const sc=HS[i]||.6;const d=document.createElement('div');d.className='hunit';d.style.cssText=`opacity:${.6+sc*.5};animation-delay:${i*.4}s`;d.innerHTML=genSVG(g,Math.round(46*sc),Math.round(58*sc));f.appendChild(d);});}
+let gsOff=0;
+function buildGS(){const gs=document.getElementById('gs');if(!gs)return;gs.innerHTML='';if(!G.unlocked){gs.insertAdjacentHTML('beforeend','<div style="font-size:8px;color:rgba(180,160,255,.4);padding:3px 8px;align-self:center">击败Boss解锁武将</div>');document.getElementById('gsL').style.display='none';document.getElementById('gsR').style.display='none';return;}G.coll.slice(gsOff,gsOff+5).forEach(g=>{const d=document.createElement('div');d.className='gc '+(g.g||'c')+(g.dep?' dep':'');d.innerHTML=`<div class="gport" style="background:${GBG[g.g]||GBG.c}"><span class="gbadge ${g.g||'c'}">${(g.g||'c').toUpperCase()}</span>${g.ic||'⚔️'}</div><div class="gft">${g.nm}</div>`;d.onclick=()=>tgPg('gen');gs.appendChild(d);});const ad=document.createElement('div');ad.className='gc';ad.style.cssText='border-style:dashed;border-color:rgba(160,100,240,.5);cursor:pointer';ad.innerHTML=`<div class="gport" style="background:rgba(55,25,100,.5);font-size:18px">+</div><div class="gft" style="color:rgba(190,130,255,.6)">招募</div>`;ad.onclick=()=>{genSub='gac';tgPg('gen');};gs.appendChild(ad);document.getElementById('gsL').style.display=gsOff>0?'flex':'none';document.getElementById('gsR').style.display=(gsOff+5<G.coll.length)?'flex':'none';}
+function scrollGS(dir){gsOff=Math.max(0,Math.min(gsOff+dir,G.coll.length-1));buildGS();}
+
+// COMBAT
+function handleClick(e){const r=document.getElementById('G').getBoundingClientRect();doAtt(e.clientX-r.left,e.clientY-r.top);}
+function addDmg(v,cr,x,y){const c=document.getElementById('dc'),el=document.createElement('div');el.className='dn';el.style.cssText=`left:${x}px;top:${y}px;font-size:${cr?24:17}px;color:${cr?'#ff8800':'#ffe840'};text-shadow:0 0 8px rgba(255,180,0,.9)`;el.textContent=(cr?'💥':'')+Math.round(v);c.appendChild(el);setTimeout(()=>el.remove(),870);}
+function sparks(n,x,y,big){const c=document.getElementById('sc2');for(let i=0;i<n;i++){const s=document.createElement('div');s.className='spk';const a=Math.random()*Math.PI*2,d=(big?16:10)+Math.random()*(big?44:26),sz=(big?5:3)+rnd(big?4:2);const cols=['#ff8800','#ffcc00','#ff4400','#fff'];s.style.cssText=`width:${sz}px;height:${sz}px;left:${x+Math.cos(a)*8}px;top:${y+Math.sin(a)*8}px;background:${cols[rnd(cols.length)]};--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;--sd:${.18+Math.random()*.3}s`;c.appendChild(s);setTimeout(()=>s.remove(),600);}}
+function flashE(){const e=document.getElementById('ehit');e.style.background='rgba(255,200,100,.88)';setTimeout(()=>e.style.background='',90);}
+function doAtt(x,y){const cr=critCh()>0&&Math.random()<critCh();const dmg=Math.max(1,clickDmg()*(cr?critM():1));G.hp=Math.max(0,G.hp-dmg);addDmg(dmg,cr,x,y);flashE();sparks(cr?14:5,x,y,cr);document.getElementById('hpb').style.width=(G.hp/gS().hp*100)+'%';document.getElementById('hpt').textContent=fmt(Math.max(0,G.hp))+' / '+fmt(gS().hp);if(G.hp<=0)killEnemy();}
+let _dv=null;
+function startDPS(){if(_dv)clearInterval(_dv);_dv=setInterval(()=>{const dps=autoDPS();if(dps<=0)return;G.hp=Math.max(0,G.hp-dps/10);document.getElementById('hpb').style.width=(G.hp/gS().hp*100)+'%';document.getElementById('hpt').textContent=fmt(Math.max(0,G.hp))+' / '+fmt(gS().hp);if(G.hp<=0)killEnemy();},100);}
+function knotif(nm,sv){const a=document.getElementById('kna');const el=document.createElement('div');el.className='kn';el.innerHTML=`<div class="knb"><span class="knn">${nm} 击杀！</span><span class="knv">🪙+${sv}</span></div>`;a.appendChild(el);setTimeout(()=>el.remove(),2000);}
+function killEnemy(){const st=gS();const sv=rSv(st);G.sv+=sv;G.tp.kill=Math.min(100,(G.tp.kill||0)+1);G.tp.earn=Math.min(1000,(G.tp.earn||0)+sv);G.tp.tkills=(G.tp.tkills||0)+1;G.tp.lkill=(G.tp.lkill||0)+1;knotif(st.nm,sv);if(st.boss){if(st.big===1&&!G.unlocked){showMod('mboss');return;}if(st.big===2&&!G.eqDone){G.eqDone=true;setTimeout(()=>dropEq('r'),400);}if(st.big>2&&Math.random()<.015)dropEq();}if(st.boss||Math.random()<.15)tryDropMat();G.idx++;G.hp=gS().hp;if((G.tp.lkill||0)>=500){G.tp.lkill=0;G.gd+=5;toast('gld','🔄 循环任务','击杀500→👑×5！',2500);}enemyDie(()=>{spawnEnemy();updateUI();});}
+function dropEq(fg){const t=ETYPES[rnd(ETYPES.length)];let grade=fg||'c';if(!fg){const rr=Math.random();if(rr<.02)grade='ss';else if(rr<.10)grade='s';else if(rr<.35)grade='r';}const item={nm:`${EN2[grade]}${t.nm}`,grade,ic:t.ic,tk:t.k,tnm:t.nm,lv:1};G.inv.push(item);G.tp.teq=(G.tp.teq||0)+1;document.getElementById('eico').textContent={ss:'✨',s:'⭐',r:'🔥',c:'⚔️'}[grade];document.getElementById('etitle').textContent=`【${EN2[grade]}】掉落！`;document.getElementById('eico2').textContent=t.ic;document.getElementById('enm').textContent=item.nm;showMod('mequip');}
+function claimBoss(){hideMod('mboss');G.unlocked=true;G.fp=1;G.idx++;G.hp=gS().hp;unlockBtns(true);spawnEnemy();updateUI();toast('','🎴 招募系统解锁！','前往武将页面招募！',4000);}
+function tryReborn(){const needed=rebornThreshold();const curStage=gS().big;if(curStage<Math.floor(needed*.8)){toast('w',`需达到 Stage ${Math.floor(needed*.8)} 以上`,`当前 Stage ${curStage}`,3000);return;}document.getElementById('rbpct').textContent=Math.round(calcRebornBonus()*100);document.getElementById('ll-reborn-sub').textContent=`第${G.reborns+1}次转生！建议 Stage ${needed}-10 后奖励最高`;showMod('mreborn');}
+function doReborn(){hideMod('mreborn');G.reborns++;G.rbBonus=1+G.reborns*0.1;const ch=A.chars.find(c=>c&&c.nm===document.getElementById('pname').childNodes[0].textContent.trim());if(ch){ch.rb=G.reborns;ch.st=`Stage ${gS().big}-${gS().sub}`;}G.idx=0;G.sv=0;G.hp=gS().hp;spawnEnemy();updateUI();toast('ok','♾️ 转生完成！',`第${G.reborns}次！永久战力×${G.rbBonus.toFixed(1)}`,4000);if(curPg==='rnk')buildRnk();}
+function processOffline(){const now=Date.now(),e=(now-(G.lastOnline||now))/1000;G.lastOnline=now;if(e<5)return;const sv=Math.round(autoDPS()*e);if(sv>0){G.sv+=sv;toast('gld','⏰ 离线收益',`🪙${fmt(sv)}`,3000);}updateUI();}
+setInterval(()=>{if(G._acF)return;const now=Date.now(),e=(now-G._acTs)/1000,delta=G.sv-G._acLast,max=(autoDPS()*2+clickDmg()/Math.max(1,gS().hp)*3*e)*gS().sv*6+500;if(delta>max&&e<4){G._acF=true;LBR.forEach(r=>{if(r.nm===A.nm)r.banned=true;});showMod('mban');}G._acLast=G.sv;G._acTs=now;},5000);
+
+// AD BOOSTS
+const ADS=[5,10,20,40,60];
+function watchAd(t){const b=G.boosts[t];const now=Date.now();const ww=b.on&&b.ends>now;const m=ADS[Math.min(b.u,ADS.length-1)];b.u++;b.ends=Math.min((ww?b.ends:now)+m*60000,now+6*3600000);b.on=true;A.adsW=(A.adsW||0)+1;toast('ok','▶ 广告加成',`×2 ${m}分钟！`,2500);if(t==='spd')startDPS();updateBoostUI();updateUI();}
+function updateBoostUI(){const now=Date.now();['spd','clk','dps'].forEach(t=>{const b=G.boosts[t];const on=b.on&&b.ends>now;if(!on&&b.on){b.on=false;if(t==='spd')startDPS();}const btn=document.getElementById('ab-'+t);const ts=document.getElementById('at-'+t);if(btn)btn.classList.toggle('on',on);if(ts){if(on){const r=Math.max(0,b.ends-now),m=Math.floor(r/60000),s=Math.floor((r%60000)/1000);ts.textContent=` ${m}:${String(s).padStart(2,'0')}`;}else ts.textContent='';}});}
+setInterval(updateBoostUI,1000);
+
+// GENERALS PAGE
+let expGen=-1;
+function switchGenSub(sub){genSub=sub;['gen','gac','bon','ttl'].forEach(s=>{const e=document.getElementById('gs-'+s);if(e)e.className='stab'+(sub===s?' act':'');});buildGens();}
+function buildGens(){const body=document.getElementById('gen-body');if(!body)return;body.innerHTML='';const dc=document.getElementById('depcnt');if(dc)dc.textContent=depCount();const gp=document.getElementById('genpow');if(gp)gp.textContent=calcPow().toLocaleString();if(genSub==='gen')buildGenList(body);else if(genSub==='gac')buildGachaSection(body);else if(genSub==='bon')buildBondsPage(body);else buildTitlesPage(body);}
+function buildGenList(body){if(!G.coll.length){body.innerHTML='<div style="font-size:11px;color:rgba(200,180,255,.35);text-align:center;padding:28px 0;line-height:2">前往<strong style="color:rgba(255,185,40,.6)">招募</strong>标签招募武将</div>';return;}G.coll.forEach((g,i)=>{const pow=calcGenPow(g),frag=G.frags[g.nm]||0,isExp=expGen===i;const card=document.createElement('div');card.className='gcard '+(g.g||'c')+(isExp?' exp':'');card.onclick=()=>{expGen=isExp?-1:i;buildGens();};const lvC=Math.floor(100*Math.pow(1.02,g.lv-1));let h=`<div class="gcard-top"><div class="gav" style="background:${GBG[g.g]||GBG.c}"><span class="gbadge ${g.g||'c'}">${(g.g||'c').toUpperCase()}</span>${g.ic||'⚔️'}</div><div class="ginf"><div class="gnm"><span class="gnt">${g.nm}</span>${g.dep?'<span class="dbadge">上阵</span>':''}</div><div class="gsub2">${g.g.toUpperCase()} · Lv.${g.lv} · 进阶${g.advanced||0}/10${g.ascended?'·✨':''}</div><div class="gpow">${pow.toLocaleString()}</div></div></div>`;if(isExp){h+=`<div class="gdet"><div class="srow2"><div class="slbl wu">武力</div><div class="sbar"><div class="sfill wu" style="width:${Math.min(100,g.wu)}%"></div></div><div class="sval wu">${g.wu}</div><div class="seff">+${(g.wu*.1).toFixed(1)}%点击</div></div><div class="srow2"><div class="slbl zhi">智力</div><div class="sbar"><div class="sfill zhi" style="width:${Math.min(100,g.zhi)}%"></div></div><div class="sval zhi">${g.zhi}</div><div class="seff">+${(g.zhi*.1).toFixed(1)}%DPS</div></div><div class="srow2"><div class="slbl zh">政治</div><div class="sbar"><div class="sfill zh" style="width:${Math.min(100,g.zh)}%"></div></div><div class="sval zh">${g.zh}</div><div class="seff">+${(g.zh*.1).toFixed(1)}%银币</div></div><div class="eqslots">`;ETYPES.forEach(et=>{const eq=g.equip?.[et.k];h+=`<div class="eqsl${eq?' fi':''}" onclick="event.stopPropagation();openEqOrSmelt(${i},'${et.k}','${et.nm}')"><div class="esico">${et.ic}</div><div class="esinf"><div class="eslbl">${et.nm}</div><div class="esnm">${eq?eq.nm+'·Lv'+eq.lv:'未装备'}</div></div></div>`;});h+=`</div>`;const canDep=depCount()<8||g.dep,canAdv=(frag>=10)&&(g.advanced||0)<10,canAsc=g.g==='ss'&&(g.advanced||0)>=10&&!g.ascended;h+=`<div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap"><button style="flex:1;min-width:60px;height:30px;border-radius:7px;font-size:8px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(20,65,160,.7);border:1.5px solid rgba(100,175,255,.6);color:#ccddff;${G.sv<lvC?' opacity:.28;cursor:not-allowed;pointer-events:none':''}" onclick="event.stopPropagation();lvUpGen(${i})">⬆升级 🪙${fmt(lvC)}</button><button style="flex:1;min-width:50px;height:30px;border-radius:7px;font-size:8px;font-weight:700;font-family:inherit;cursor:pointer;${g.dep?'background:rgba(140,10,10,.6);border:1.5px solid rgba(230,55,35,.6);color:#ffbb99':'background:rgba(0,100,0,.65);border:1.5px solid rgba(65,230,65,.55);color:#88ffaa'}${!canDep?' opacity:.28;cursor:not-allowed;pointer-events:none':''}" onclick="event.stopPropagation();toggleDep(${i})">${g.dep?'✖撤退':'⚔️上阵'}</button><button style="flex:1;min-width:60px;height:30px;border-radius:7px;font-size:8px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(110,55,0,.65);border:1.5px solid rgba(230,145,35,.55);color:#ffd055;${!canAdv?' opacity:.28;cursor:not-allowed;pointer-events:none':''}" onclick="event.stopPropagation();advanceGen(${i})">⬆进阶(碎${frag})</button>${g.g==='ss'?`<button style="flex:1;min-width:50px;height:30px;border-radius:7px;font-size:8px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(110,0,215,.65);border:1.5px solid rgba(205,105,255,.6);color:#ddaaff;${!canAsc?' opacity:.28;cursor:not-allowed;pointer-events:none':''}" onclick="event.stopPropagation();ascendGen(${i})">✨飞升</button>`:''}</div></div>`;}card.innerHTML=h;body.appendChild(card);});}
+function lvUpGen(i){const g=G.coll[i];if(!g)return;const c=Math.floor(100*Math.pow(1.02,g.lv-1));if(G.sv<c){toast('w','银币不足',`需🪙${fmt(c)}`,2000);return;}G.sv-=c;g.lv++;toast('ok',`⬆ ${g.nm} Lv.${g.lv}！`,'战力提升',2000);expGen=i;buildGens();updateUI();}
+function toggleDep(i){const g=G.coll[i];if(!g)return;if(g.dep){g.dep=false;toast('','撤退',`${g.nm} 已撤下`,1800);}else{if(depCount()>=8){toast('w','上阵已满','最多8名',2000);return;}g.dep=true;toast('ok',`⚔️ ${g.nm} 上阵！`,'战力提升',2200);}expGen=i;buildGens();buildHF();updateUI();}
+function advanceGen(i){const g=G.coll[i];if(!g)return;const frg=G.frags[g.nm]||0;if(frg<10){toast('w','碎片不足',`需碎片×10（当前×${frg}）`,2000);return;}if((g.advanced||0)>=10){toast('w','进阶已满','',2000);return;}G.frags[g.nm]-=10;g.advanced=(g.advanced||0)+1;toast('ok',`⬆ ${g.nm} 进阶${g.advanced}阶！`,'战力+5%',3000);expGen=i;buildGens();updateUI();}
+function ascendGen(i){const g=G.coll[i];if(!g||g.g!=='ss')return;if((g.advanced||0)<10||g.ascended){toast('w',g.ascended?'已飞升':'需进阶满10阶','',2000);return;}g.ascended=true;g.wu=Math.min(130,Math.round(g.wu*1.3));g.zhi=Math.min(130,Math.round(g.zhi*1.3));g.zh=Math.min(130,Math.round(g.zh*1.3));toast('ok',`✨ ${g.nm} 飞升！`,'属性大幅提升！',4000);expGen=i;buildGens();updateUI();}
+function openEqOrSmelt(gi,tk,tnm){const gen=G.coll[gi];const eq=gen?.equip?.[tk];document.getElementById('geqt').textContent=`${gen?.nm} · ${tnm}`;const l=document.getElementById('geqlist');l.innerHTML='';if(eq){const mat=MATS[SMELT_MAT[eq.lv-1]];const have=matCnt(mat.id);const rate=SMELT_RATES[eq.lv-1];const canS=have>=1;const sd=document.createElement('div');sd.style.cssText='background:rgba(32,16,65,.7);border:1.5px solid rgba(125,70,230,.4);border-radius:8px;padding:9px;margin-bottom:8px';sd.innerHTML=`<div style="font-size:10px;font-weight:700;color:rgba(235,175,50,.9);margin-bottom:5px">⚒ 熔炼 ${eq.nm} Lv.${eq.lv}/10</div>${eq.lv<10?`<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><span style="font-size:16px">${mat.ic}</span><div style="flex:1;font-size:9px;color:rgba(215,195,255,.7)">${mat.nm} × 1</div><div style="font-size:9px;font-weight:700;color:${have>=1?'#88ff88':'#ff8866'}">拥有 ×${have}</div></div><div style="font-size:8px;color:rgba(215,195,255,.5);margin-bottom:6px">成功率：${(rate*100).toFixed(0)}%${eq.lv>=7?' · ⚠️7级以上失败有几率损坏':''}</div><button style="width:100%;height:32px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;background:${canS?'rgba(130,65,5,.75)':'rgba(45,35,75,.5)'};border:1.5px solid ${canS?'rgba(235,165,40,.65)':'rgba(125,70,230,.35)'};color:${canS?'var(--au)':'rgba(215,195,255,.3)'}" ${canS?'':'disabled'} onclick="hideMod('mgeq');smeltEq(${gi},'${tk}')">⚒ 熔炼</button>`:'<div style="font-size:9px;color:#88ff88;text-align:center">⭐ 已达最高等级 Lv.10</div>'}`;l.appendChild(sd);const ub=document.createElement('button');ub.style.cssText='width:100%;height:36px;border-radius:7px;margin-bottom:4px;background:rgba(140,12,12,.5);border:1.5px solid rgba(230,55,35,.5);color:#ffbb99;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit';ub.textContent='卸下装备 → 返回背包';ub.onclick=()=>{gen.equip[tk]=null;G.inv.push(eq);hideMod('mgeq');expGen=gi;buildGens();updateUI();toast('ok','装备已卸下',`${eq.nm} 已返回背包`,2000);};l.appendChild(ub);}else{const items=G.inv.filter(it=>it.tk===tk);if(!items.length){l.innerHTML='<div style="font-size:10px;color:rgba(200,175,255,.4);text-align:center;padding:10px">无该类型装备</div>';}items.forEach(it=>{const b=document.createElement('button');b.style.cssText='width:100%;padding:8px 10px;border-radius:8px;background:rgba(65,30,130,.6);border:1.5px solid rgba(140,80,235,.45);color:rgba(235,215,255,.88);font-size:11px;text-align:left;cursor:pointer;margin-bottom:5px;font-family:inherit;display:flex;align-items:center;gap:8px';b.innerHTML=`<span style="font-size:16px">${it.ic}</span><span>${it.nm}【${EN2[it.grade]}】Lv.${it.lv}</span>`;b.onmouseover=()=>b.style.background='rgba(95,50,195,.75)';b.onmouseout=()=>b.style.background='rgba(65,30,130,.6)';b.onclick=()=>{const old=gen.equip[tk];if(old)G.inv.push(old);gen.equip[tk]=it;G.inv.splice(G.inv.indexOf(it),1);toast('ok','装备完成',`${gen.nm} 装备了 ${it.nm}`,2000);hideMod('mgeq');expGen=gi;buildGens();updateUI();};l.appendChild(b);});}showMod('mgeq');}
+function smeltEq(gi,tk){const gen=G.coll[gi];const eq=gen?.equip?.[tk];if(!eq)return;const mat=MATS[SMELT_MAT[eq.lv-1]];if(matCnt(mat.id)<1){toast('w','材料不足','',2000);return;}G.mats[mat.id]=(G.mats[mat.id]||0)-1;const rate=SMELT_RATES[eq.lv-1];if(Math.random()<rate){eq.lv++;toast('ok','⚒ 熔炼成功！',`${eq.nm} → Lv.${eq.lv}！`,3000);}else{if(eq.lv>=7&&Math.random()<.3){gen.equip[tk]=null;toast('w','⚒ 熔炼失败！',`${eq.nm} 损坏消失！`,3500);}else toast('w','⚒ 熔炼失败','材料消耗！',2500);}expGen=gi;buildGens();updateUI();}
+function forgeEq(from,to){const items=G.inv.filter(it=>it.grade===from);if(items.length<3){toast('w','材料不足',`需要3件${EN2[from]}装备`,2000);return;}let rm=0;G.inv=G.inv.filter(it=>!(it.grade===from&&rm++<3));const rate=Math.min(1,(FBASE[from]||.5)+(G.fgB[from]||0));if(Math.random()<rate){G.fgB[from]=0;const t=ETYPES[rnd(ETYPES.length)];G.inv.push({nm:`${EN2[to]}${t.nm}`,grade:to,ic:t.ic,tk:t.k,tnm:t.nm,lv:1});G.tp.teq=(G.tp.teq||0)+1;G.tp.lforge=(G.tp.lforge||0)+1;if((G.tp.lforge||0)>=3){G.tp.lforge=0;toast('ok','🔄 循环任务','合成3件→随机武器！',3000);}toast('ok','⚒ 进阶成功！',`获得${EN2[to]}装备！`,3000);}else{G.fgB[from]=(G.fgB[from]||0)+.10;toast('w','⚒ 进阶失败',`成功率+10%！`,2500);}buildGens();}
+
+// GACHA
+let lastPull=null,rerolled=false;
+function buildGachaSection(body){body.insertAdjacentHTML('beforeend',`<div style="background:rgba(0,90,0,.35);border:1.5px solid rgba(65,220,65,.45);border-radius:9px;padding:7px 10px;margin-bottom:5px;display:flex;align-items:center;gap:8px"><span style="font-size:20px">🎴</span><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#88ffaa">免费招募券</div></div><div style="font-size:22px;font-weight:900;color:#88ffaa">×${G.fp}</div></div>`);body.insertAdjacentHTML('beforeend',`<div style="background:rgba(70,15,160,.5);border:1.5px solid rgba(190,85,255,.45);border-radius:11px;padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:8px"><div style="width:50px;height:50px;border-radius:7px;flex-shrink:0;background:linear-gradient(135deg,#1a0030,#380088);display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid rgba(205,105,255,.45)">🎴</div><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;color:var(--au);margin-bottom:2px">英雄招募 · 常驻卡池</div><div style="font-size:8px;color:rgba(215,180,255,.75);line-height:1.4">C·R·S·SS · EX通过飞升 · 保底80连</div><div style="display:flex;align-items:center;gap:3px;margin-top:3px"><span style="font-size:7px;color:rgba(215,195,255,.45)">保底</span><div style="flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden"><div style="width:${G.pity/80*100}%;height:100%;background:linear-gradient(90deg,#6633cc,#cc44ff);border-radius:2px"></div></div><span style="font-size:7px;color:#cc88ff;font-weight:700">${G.pity}/80</span></div></div></div>`);body.insertAdjacentHTML('beforeend',`<div style="display:flex;gap:3px;margin-bottom:5px"><div style="flex:1;background:rgba(125,42,165,.4);border:1.5px solid rgba(205,85,255,.5);border-radius:6px;padding:4px 2px;text-align:center"><div style="font-size:6px;color:#ee99ff;margin-bottom:1px">SS</div><div style="font-size:9px;font-weight:700;color:#ee99ff">3%</div></div><div style="flex:1;background:rgba(32,52,165,.4);border:1.5px solid rgba(85,145,255,.45);border-radius:6px;padding:4px 2px;text-align:center"><div style="font-size:6px;color:#99aaff;margin-bottom:1px">S</div><div style="font-size:9px;font-weight:700;color:#99aaff">12%</div></div><div style="flex:1;background:rgba(22,92,32,.4);border:1.5px solid rgba(65,205,85,.45);border-radius:6px;padding:4px 2px;text-align:center"><div style="font-size:6px;color:#88ee88;margin-bottom:1px">R</div><div style="font-size:9px;font-weight:700;color:#88ee88">38%</div></div><div style="flex:1;background:rgba(62,62,62,.4);border:1.5px solid rgba(185,185,185,.35);border-radius:6px;padding:4px 2px;text-align:center"><div style="font-size:6px;color:#ccc;margin-bottom:1px">C</div><div style="font-size:9px;font-weight:700;color:#ccc">47%</div></div></div>`);const sFree=G.fp>0;body.insertAdjacentHTML('beforeend',`<div style="display:flex;gap:5px;margin-bottom:5px">${sFree?`<div style="flex:1;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(0,110,0,.75);border:1.5px solid rgba(65,250,65,.7);color:#88ffaa;font-size:11px;font-weight:700;cursor:pointer" onclick="gachaFree()">免费招募<div style="font-size:7px;opacity:.65">🎴 ×${G.fp}</div></div>`:`<div style="flex:1;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(120,60,8,.85);border:1.5px solid rgba(250,165,40,.75);color:var(--au);font-size:11px;font-weight:700;cursor:pointer" onclick="gachaPay(1)">单 抽<div style="font-size:7px;opacity:.65">👑 120</div></div>`}<div style="flex:1;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(85,0,170,.8);border:1.5px solid rgba(205,105,255,.65);color:#ee99ff;font-size:11px;font-weight:700;cursor:pointer" onclick="gachaPay(10)">十 连<div style="font-size:7px;opacity:.65">👑 1,100</div></div></div>`);const matTotal=Object.entries(G.mats).filter(([,v])=>v>0);if(matTotal.length){let mh='<div style="background:rgba(32,62,12,.45);border:1.5px solid rgba(85,165,45,.4);border-radius:8px;padding:8px;margin-top:5px"><div style="font-size:8px;color:rgba(85,210,85,.7);margin-bottom:4px">📦 熔炼材料</div><div style="display:flex;flex-wrap:wrap;gap:4px">';MATS.forEach(m=>{const c=matCnt(m.id);if(c>0)mh+=`<div style="background:rgba(22,42,8,.65);border:1px solid rgba(85,165,45,.35);border-radius:5px;padding:3px 7px;font-size:8px;color:rgba(205,255,185,.8)">${m.ic}${m.nm} ×${c}</div>`;});mh+='</div></div>';body.insertAdjacentHTML('beforeend',mh);}body.insertAdjacentHTML('beforeend',`<div style="background:rgba(52,28,105,.5);border:1.5px solid rgba(130,80,240,.45);border-radius:9px;padding:8px 10px;margin-top:5px"><div style="font-size:8px;color:rgba(235,180,55,.7);margin-bottom:5px;font-weight:700">⚒ 进阶装备（3同品质→1高品质）</div>${['c','r','s'].map(gr=>{const cnt=G.inv.filter(it=>it.grade===gr).length;const next={c:'r',r:'s',s:'ss'}[gr];const rate=Math.min(1,(FBASE[gr]||.5)+((G.fgB||{})[gr]||0));const can=cnt>=3;return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><div style="font-size:9px;color:rgba(215,195,255,.6);flex:1">${EN2[gr]} ×3 → ${EN2[next]} (${(rate*100).toFixed(0)}%) 背包:${cnt}</div><button style="padding:2px 9px;border-radius:5px;font-size:8px;font-weight:700;cursor:pointer;font-family:inherit;background:${can?'rgba(130,65,5,.75)':'rgba(42,35,75,.5)'};border:1.5px solid ${can?'rgba(235,165,40,.65)':'rgba(125,70,230,.35)'};color:${can?'var(--au)':'rgba(215,195,255,.3)'};${can?'':'cursor:not-allowed'}" ${can?'':'disabled'} onclick="forgeEq('${gr}','${next}')">进阶</button></div>`;}).join('')}</div>`);}
+function showGachaPull(results){const flash=document.createElement('div');flash.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none';document.getElementById('G').appendChild(flash);flash.animate([{background:'rgba(255,255,255,0)'},{background:'rgba(255,255,255,.85)'},{background:'rgba(255,255,255,0)'}],{duration:800,fill:'forwards'}).onfinish=()=>flash.remove();document.getElementById('pull-cards').innerHTML='';document.getElementById('pull-actions').style.display='none';showMod('mpull');const hasSScard=results.some(r=>r.g==='ss');results.forEach((h,i)=>{setTimeout(()=>{const d=document.createElement('div');d.className='rcard '+h.g;d.innerHTML=`<div class="rport" style="background:${GBG[h.g]||GBG.c}"><span class="gbadge ${h.g||'c'}">${(h.g||'c').toUpperCase()}</span>${h.ic}</div><div class="rnm">${h.n}</div>`;document.getElementById('pull-cards').appendChild(d);if(h.g==='ss')for(let j=0;j<15;j++)setTimeout(()=>sparks(5,150+Math.floor(Math.random()*90),300+Math.floor(Math.random()*100),true),j*60);else if(h.g==='s')for(let j=0;j<5;j++)setTimeout(()=>sparks(3,150+Math.floor(Math.random()*90),300+Math.floor(Math.random()*100),false),j*60);},i*150+(hasSScard?250:80));});setTimeout(()=>{const pa=document.getElementById('pull-actions');if(pa){pa.style.display='flex';pa.style.flexDirection='column';}const rrb=document.getElementById('rr-btn');if(rrb){rrb.disabled=rerolled;rrb.style.opacity=rerolled?'.3':'1';}},results.length*150+(hasSScard?250:80)+400);}
+function gachaFree(){if(!G.fp)return;G.fp--;rerolled=false;G.isPull10=false;lastPull=[pullCard(false)];G.tp.pull=Math.min(1,(G.tp.pull||0)+1);G.tp.lrecruit=(G.tp.lrecruit||0)+1;genSub='gac';buildGens();showGachaPull(lastPull);}
+function gachaPay(n){const cost=n===1?120:1100;if(G.gd<cost){toast('w','黄金不足',`需要👑${cost}`,2000);return;}G.gd-=cost;rerolled=false;G.isPull10=n===10;lastPull=[];for(let i=0;i<n;i++)lastPull.push(pullCard(G.gads>=1));G.tp.pull=Math.min(1,(G.tp.pull||0)+1);for(let i=0;i<n;i++)G.tp.lrecruit=(G.tp.lrecruit||0)+1;genSub='gac';buildGens();showGachaPull(lastPull);updateUI();}
+function gachaReroll(){if(rerolled)return;G.gads++;rerolled=true;const count=G.isPull10?10:1;const r=[];for(let i=0;i<count;i++)r.push(pullCard(G.gads>=2));lastPull=r;hideMod('mpull');setTimeout(()=>showGachaPull(lastPull),200);if(r.some(h=>h.g==='ss'))toast('','🌟 超稀有！','获得SS武将！',4000);}
+function keepResult(){if(!lastPull)return;hideMod('mpull');let nc=0;lastPull.forEach(h=>{const isN=addGen(h);if(isN)nc++;else toast('','🔮 重复',`${h.n}→+5碎片`,2000);});if(nc>0)toast('ok',`🎉 获得${nc}位新武将！`,'',3000);G.tp.lrecruit=G.tp.lrecruit||0;if(G.tp.lrecruit>=10){G.tp.lrecruit=0;const r=PR[rnd(PR.length)];addGen(r);toast('ok','🔄 循环任务',`招募10→获得${r.n}！`,3500);}lastPull=null;rerolled=false;buildGens();buildGS();buildHF();updateUI();}
+
+// BONDS PAGE
+function buildBondsPage(body){const nms=G.coll.filter(g=>g.dep).map(g=>g.nm);let tAOE=0,tCrit=0;BONDS.forEach(b=>{const matched=b.mems.filter(m=>nms.includes(m));const act=matched.length===b.mems.length;if(act){tAOE+=b.aoe||0;tCrit+=b.crit||0;}const card=document.createElement('div');card.className='bcard'+(act?' act':'');const mems=b.mems.map(m=>`<div style="display:inline-block;font-size:8px;padding:1px 5px;border-radius:3px;border:1px solid rgba(95,55,165,.3);margin:1px;${matched.includes(m)?'background:rgba(90,48,180,.35);border-color:rgba(185,105,255,.45);color:#dd99ff':'background:rgba(255,255,255,.04);color:rgba(215,195,255,.3)'}">${m}</div>`).join('');const effs=[];if(b.ef.wu)effs.push(`<div class="beff wu">武+${b.ef.wu}%</div>`);if(b.ef.zhi)effs.push(`<div class="beff zhi">智+${b.ef.zhi}%</div>`);if(b.ef.zh)effs.push(`<div class="beff zh">政+${b.ef.zh}%</div>`);if(b.aoe)effs.push(`<div class="beff aoe">范围+${b.aoe}%</div>`);if(b.crit)effs.push(`<div class="beff crit">暴击+${b.crit}%</div>`);if(b.gold)effs.push(`<div class="beff sv">银币+${b.gold}%</div>`);card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="font-size:20px;flex-shrink:0">${b.ic}</div><div style="font-size:12px;font-weight:700;${act?'color:var(--au)':'color:rgba(215,195,255,.45)'}">${b.nm}</div><div style="font-size:7px;padding:1px 6px;border-radius:3px;margin-left:auto;flex-shrink:0;${act?'background:rgba(0,85,0,.5);color:#88ff88;border:1px solid rgba(65,205,65,.45)':'background:rgba(52,32,85,.5);color:rgba(205,155,255,.4);border:1px solid rgba(125,65,205,.3)'}">${act?'激活':'未激活'}</div></div><div style="display:flex;flex-wrap:wrap;gap:2px;margin-bottom:4px">${mems}</div><div style="display:flex;flex-wrap:wrap;gap:3px">${effs.join('')}</div>`;body.appendChild(card);});body.insertAdjacentHTML('beforeend',`<div style="background:rgba(105,55,12,.35);border:1.5px solid rgba(235,165,40,.4);border-radius:8px;padding:8px;margin-top:5px;font-size:9px;color:rgba(235,195,90,.85)">🌀 范围加成: +${Math.min(tAOE,60)}% · ⚡ 额外暴击: +${tCrit}%</div>`);}
+
+// TITLES PAGE
+function buildTitlesPage(body){TITLES.forEach(t=>{const un=t.ok(),eq=G.title===t.id;const card=document.createElement('div');card.className='tcard'+(eq?' eq':'')+(un?'':' lk');card.onclick=()=>{if(!un)return;G.title=t.id;updateTitleBadge();buildGens();toast('ok','称号已装备',t.nm,2000);};const bs=Object.entries(t.bon).filter(([,v])=>v>0).map(([k,v])=>`${k==='wu'?'武':k==='zhi'?'智':'政'}+${v}`).join(' · ')||'无数值加成';card.innerHTML=`<div style="font-size:22px;flex-shrink:0">${t.nm.split(' ')[0]}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:${un?'var(--au)':'rgba(215,195,255,.4)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.nm.replace(/^.+ /,'')}</div><div style="font-size:8px;color:rgba(255,220,100,.6);margin-top:2px">🔓 解锁：${t.unlock}</div><div style="font-size:8px;color:#88ffcc;margin-top:2px">效果：${bs}</div></div><div class="tstat ${eq?'eq':un?'av':'lk'}">${eq?'已装备':un?'可装备':'🔒'}</div>`;body.appendChild(card);});}
+
+// SOCIAL
+function buildSoc(){const body=document.getElementById('soc-body');if(!body)return;body.innerHTML='';['cht','frd','trd'].forEach(s=>{const e=document.getElementById('ss-'+s);if(e)e.className='stab'+(socSub===s?' act':'');});if(socSub==='cht')buildChat(body);else if(socSub==='frd')buildFriends(body);else buildTrade(body);}
+function switchSoc(s){socSub=s;buildSoc();}
+function buildChat(body){const tabNm={world:'世界',cn:'国家',priv:'私聊'};let th='<div style="display:flex;gap:3px;padding:0 10px 5px;flex-shrink:0">';['world','cn','priv'].forEach(t=>{th+=`<button style="flex:1;height:26px;border-radius:6px;font-size:8px;font-weight:700;cursor:pointer;background:${chatMode===t?'rgba(150,78,10,.75)':'rgba(80,52,150,.7)'};border:1.5px solid ${chatMode===t?'rgba(250,165,40,.7)':'rgba(155,110,250,.55)'};color:${chatMode===t?'#fff':'rgba(230,210,255,.9)'};font-family:inherit" onclick="switchChat('${t}')">${tabNm[t]}</button>`;});th+='</div>';body.insertAdjacentHTML('beforeend',th);const msgs=document.createElement('div');msgs.className='chatmsgs';(CHAT[chatMode]||[]).forEach(m=>{const isMe=m.fr===A.nm;const avC=['#8b5010','#1a3a8a','#1a4a00'][Math.abs((m.fr.charCodeAt(0)||0))%3];msgs.innerHTML+=`<div class="cmsg${isMe?' mine':''}"><div style="width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;background:${avC}33;border:1.5px solid ${avC}55;color:${avC}" onclick="addFriendFromChat('${m.fr}')">${m.fr[0]||'?'}</div><div class="cbody"><div style="font-size:8px;color:rgba(200,175,255,.55);margin-bottom:2px"><span style="cursor:pointer;color:rgba(235,175,45,.8)" onclick="addFriendFromChat('${m.fr}')">${m.fr}</span> ${m.fl||''}</div><div class="cbub">${m.ms}</div><div style="font-size:7px;color:rgba(200,175,255,.3);margin-top:2px">${m.tm}</div></div></div>`;});if(!(CHAT[chatMode]||[]).length)msgs.innerHTML='<div style="text-align:center;font-size:10px;color:rgba(200,175,255,.3);padding:30px 0">暂无消息，率先发言！</div>';body.appendChild(msgs);const ir=document.createElement('div');ir.className='chat-ir';ir.innerHTML=`<input class="chat-in" id="cinp" type="text" placeholder="输入消息..." maxlength="100"/><button class="csend" onclick="sendChat()">发送</button>`;body.appendChild(ir);setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight;},100);}
+function switchChat(m){chatMode=m;buildSoc();}
+function sendChat(){const inp=document.getElementById('cinp');if(!inp)return;const ms=inp.value.trim();if(!ms)return;const now=new Date();const tm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;if(!CHAT[chatMode])CHAT[chatMode]=[];CHAT[chatMode].push({fr:A.nm||'我',fl:'🇲🇾',ms,tm});inp.value='';buildSoc();}
+function addFriendFromChat(nm){if(nm===A.nm||!nm)return;if(G.friends.some(f=>f.nm===nm)){toast('w','已是好友',`${nm} 已在列表`,2000);return;}G.friends.push({nm,fl:'🏳️',pow:Math.floor(Math.random()*50000)+10000,on:Math.random()>.5});toast('ok','好友已添加',`${nm}！`,2500);}
+function buildFriends(body){body.insertAdjacentHTML('beforeend',`<div style="display:flex;gap:6px;padding:7px 11px;flex-shrink:0"><input style="flex:1;height:34px;background:rgba(52,30,112,.55);border:1.5px solid rgba(150,95,245,.5);border-radius:8px;color:rgba(255,230,120,.95);font-size:12px;font-family:inherit;padding:0 11px;outline:none" id="fri" type="text" placeholder="输入玩家名称..."/><button style="padding:0 13px;height:34px;border-radius:8px;background:rgba(130,65,5,.75);border:1.5px solid rgba(230,165,40,.65);color:var(--au);font-size:10px;font-weight:700;cursor:pointer;font-family:inherit" onclick="addFriendDirect()">添加</button></div>`);const list=document.createElement('div');list.style.cssText='padding:0 11px;flex:1;overflow-y:auto';if(!G.friends.length)list.innerHTML='<div style="text-align:center;font-size:10px;color:rgba(200,175,255,.35);padding:20px 0">暂无好友</div>';G.friends.forEach((f,i)=>{const avC=['#8b5010','#1a3a8a','#1a4a00'][i%3];const d=document.createElement('div');d.className='fritem';d.innerHTML=`<div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;background:${avC}33;border:1.5px solid ${avC}55;color:${avC}">${f.nm[0]}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.nm}</div><div style="font-size:8px;color:rgba(200,175,255,.55)">${f.fl} · 战力 ${f.pow.toLocaleString()} · ${f.on?'<span style="color:#88ff88">在线</span>':'离线'}</div></div><div style="display:flex;gap:4px;flex-shrink:0"><button class="bsm b" onclick="pmFriend('${f.nm}')">私聊</button><button class="bsm g" onclick="socSub='trd';buildSoc()">交易</button><button class="bsm r" onclick="rmFriend(${i})">✕</button></div>`;list.appendChild(d);});body.appendChild(list);}
+function addFriendDirect(){const inp=document.getElementById('fri');if(!inp||!inp.value.trim())return;addFriendFromChat(inp.value.trim());inp.value='';buildSoc();}
+function pmFriend(nm){chatMode='priv';socSub='cht';buildSoc();}
+function rmFriend(i){G.friends.splice(i,1);buildSoc();}
+function buildTrade(body){body.insertAdjacentHTML('beforeend','<div style="text-align:center;padding:6px;font-size:9px;color:rgba(200,175,255,.55)">选择内容，双方确认后<strong style="color:var(--au)">自动弹出</strong>广告交换窗口</div>');const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 11px';const mySlt=G.mySlt,theirSlt=G.theirSlt;grid.innerHTML=`<div style="background:rgba(22,10,48,.95);border:1.5px solid rgba(125,70,205,.45);border-radius:11px;padding:10px"><div style="font-size:10px;font-weight:700;color:rgba(200,175,255,.65);margin-bottom:7px;text-align:center">我的出品</div><div style="height:70px;border:2px ${mySlt?'solid':'dashed'} ${G.myConf?'rgba(65,225,65,.7)':mySlt?'rgba(185,85,255,.6)':'rgba(125,70,225,.45)'};border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(200,175,255,.45);cursor:pointer;margin-bottom:5px;flex-direction:column;gap:2px" onclick="${G.myConf?'':'selectMySlt();'}">${mySlt?`<div style="font-size:20px">${mySlt.ic||'⚔️'}</div><div style="font-size:9px;font-weight:700;color:rgba(255,235,125,.9)">${mySlt.nm||mySlt.n}</div>`:'<span>点击选择</span>'}</div><button style="width:100%;height:30px;border-radius:7px;font-size:9px;font-weight:700;cursor:pointer;font-family:inherit;background:${G.myConf?'rgba(140,12,12,.55)':'rgba(0,105,0,.65)'};border:1.5px solid ${G.myConf?'rgba(235,55,35,.55)':'rgba(65,235,65,.55)'};color:${G.myConf?'#ffbb99':'#88ffaa'}" onclick="${G.myConf?'cancelMyConf()':'confMy();'}">${G.myConf?'✅ 已确认（取消）':'确认出品'}</button></div><div style="background:rgba(22,10,48,.95);border:1.5px solid rgba(125,70,205,.45);border-radius:11px;padding:10px"><div style="font-size:10px;font-weight:700;color:rgba(200,175,255,.65);margin-bottom:7px;text-align:center">对方出品</div><div style="height:70px;border:2px ${theirSlt?'solid':'dashed'} ${G.theirConf?'rgba(65,225,65,.7)':theirSlt?'rgba(185,85,255,.6)':'rgba(125,70,225,.45)'};border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(200,175,255,.45);margin-bottom:5px;flex-direction:column;gap:2px">${theirSlt?`<div style="font-size:20px">${theirSlt.ic||'⚔️'}</div><div style="font-size:9px;font-weight:700;color:rgba(255,235,125,.9)">${theirSlt.n||theirSlt.nm}</div>`:'<span>等待对方</span>'}</div><div style="height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9px;background:rgba(32,18,58,.55);border:1.5px solid rgba(125,70,230,.35);color:rgba(200,175,255,.4)">${G.theirConf?'✅ 对方已确认':'等待对方确认'}</div></div>`;body.appendChild(grid);}
+function selectMySlt(){const items=G.coll;if(!items.length){toast('w','没有可交换的','先招募武将',2000);return;}const list=document.getElementById('strd-list');list.innerHTML='';document.getElementById('strd-t').textContent='选择要交换的武将';items.forEach(it=>{const b=document.createElement('button');b.style.cssText='width:100%;padding:7px;border-radius:7px;background:rgba(65,30,130,.6);border:1.5px solid rgba(140,82,238,.45);color:rgba(235,215,255,.88);font-size:11px;text-align:left;cursor:pointer;margin-bottom:4px;font-family:inherit;display:flex;align-items:center;gap:7px';b.innerHTML=`<span style="font-size:15px">${it.ic||'⚔️'}</span><span>${it.nm} (${it.g.toUpperCase()})</span>`;b.onclick=()=>{G.mySlt=it;G.theirSlt=G.friends[0]?{n:G.friends[0].nm+'的武将',g:'r',ic:'🗡️'}:null;G.theirConf=false;hideMod('mstrd');buildSoc();};list.appendChild(b);});showMod('mstrd');}
+// ★ 双方确认后自动弹出交易窗口
+function confMy(){if(!G.mySlt){toast('w','请先选择','',2000);return;}G.myConf=true;if(G.theirSlt)G.theirConf=Math.random()>.3;buildSoc();if(G.myConf&&G.theirConf){setTimeout(()=>showMod('mtrd'),600);}}
+function cancelMyConf(){G.myConf=false;buildSoc();}
+function cancelTrade(){hideMod('mtrd');G.myConf=false;G.theirConf=false;toast('w','交易已取消','',2000);buildSoc();}
+function completeTrade(){hideMod('mtrd');if(G.mySlt&&G.theirSlt){G.coll=G.coll.filter(g=>g.nm!==G.mySlt.nm);addGen({n:G.theirSlt.n||G.theirSlt.nm,g:G.theirSlt.g||'r',ic:G.theirSlt.ic||'⚔️'});G.mySlt=null;G.theirSlt=null;G.myConf=false;G.theirConf=false;buildSoc();buildHF();updateUI();toast('ok','✅ 交易完成！','武将已成功交换！',3000);}else toast('w','交易失败','',2000);}
+
+// TASKS - ★ 签到成功提示
+function buildTsk(){const body=document.getElementById('tsk-body');if(!body)return;body.innerHTML='';let clm=0;DT.forEach(t=>{if((G.tp[t.k]||0)>=t.max&&!G.tclm[t.k])clm+=t.gd;});document.getElementById('clm-lbl').textContent=clm||0;const sc=document.createElement('div');sc.className='sc';let dh='';DR.forEach((r,i)=>{const st=i<G.dayIdx?'cl':i===G.dayIdx?'td':'ft';dh+=`<div class="sday ${st}"><div class="sdn">D${i+1}</div><div class="sdico">${r.ic}</div><div class="sdv">${r.vl}</div></div>`;});sc.innerHTML=`<div style="font-size:10px;font-weight:700;color:var(--au);margin-bottom:6px;letter-spacing:1px">📅 每日签到</div><div class="sdays">${dh}</div><button style="width:100%;height:28px;border-radius:6px;margin-top:6px;font-size:9px;font-weight:700;cursor:pointer;font-family:inherit;background:${G.todayClm?'rgba(0,72,0,.55)':'rgba(130,67,5,.78)'};border:1.5px solid ${G.todayClm?'rgba(65,208,65,.45)':'rgba(235,168,42,.68)'};color:${G.todayClm?'#88ff88':'var(--au)'}" onclick="claimSignin()" ${G.todayClm?'disabled':''}>${G.todayClm?'✓ 今日已签到':'🎁 领取今日奖励'}</button>`;body.appendChild(sc);const taskTabs=document.createElement('div');taskTabs.style.cssText='display:flex;gap:3px;margin-bottom:7px';const tabNms={daily:'每日任务',loop:'循环任务',ach:'成就'};['daily','loop','ach'].forEach(s=>{const b=document.createElement('button');b.className='stab'+(tskSub===s?' act':'');b.textContent=tabNms[s];b.onclick=()=>{tskSub=s;buildTsk();};taskTabs.appendChild(b);});body.appendChild(taskTabs);if(G.reborns>0)body.insertAdjacentHTML('beforeend',`<div style="background:rgba(125,82,210,.2);border:1.5px solid rgba(200,155,255,.3);border-radius:9px;padding:8px 10px;margin-bottom:7px;font-size:9px;color:rgba(225,205,255,.8)"><strong style="color:#ccaaff">♾️ 转生进度</strong> · 转生${G.reborns}次 · 永久战力×${G.rbBonus.toFixed(1)}<br>下次转生 → 前往排行界面触发</div>`);if(tskSub==='daily'){DT.forEach(t=>{const prog=G.tp[t.k]||0,done=G.tclm[t.k],rd=prog>=t.max&&!done;const d=document.createElement('div');d.className='ti';d.innerHTML=`<div class="tiico">${t.ic}</div><div class="tiinf"><div class="tinm">${t.nm}</div><div class="tiprow"><div class="tibar"><div class="tifil" style="width:${Math.min(100,prog/t.max*100)}%"></div></div><div class="tipt">${prog}/${t.max}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0"><div class="tirv">👑×${t.gd}</div><button class="tibtn ${done?'dn':rd?'rd':'pd'}" onclick="${rd?`claimTask('${t.k}',${t.gd})`:''}">${done?'✓':rd?'领取':'...'}</button></div>`;body.appendChild(d);});}else if(tskSub==='loop'){LT.forEach(t=>{const prog=G.tp[t.k]||0;const d=document.createElement('div');d.className='ti';d.innerHTML=`<div class="tiico">${t.ic}</div><div class="tiinf"><div class="tinm">${t.nm}</div><div class="tiprow"><div class="tibar"><div class="tifil" style="width:${Math.min(100,prog/t.max*100)}%"></div></div><div class="tipt">${prog}/${t.max}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0"><div class="tirv">${t.desc}</div><div class="tibtn pd" style="font-size:7px">自动完成</div></div>`;body.appendChild(d);});}else{[[AchStage,(a)=>`通关Stage ${a.s}-10`,()=>gS().tot,'stg'],[AchGen,(a)=>`拥有${a.c}位武将`,()=>G.coll.length,'gen'],[AchEq,(a)=>`获得${a.c}件装备`,()=>G.tp.teq||0,'eq'],[AchPow,(a)=>`总战力达${fmt(a.p)}`,()=>calcPow(),'pow']].forEach(([list,nameFn,valFn,pre])=>{const cur=valFn();const idx=list.findIndex((a,i)=>!G.achclm[`${pre}_${i}`]);if(idx<0)return;const a=list[idx];const tgt=a.s||a.c||a.p||0;const rd=cur>=tgt;const d=document.createElement('div');d.className='ti';d.innerHTML=`<div class="tiico">🏆</div><div class="tiinf"><div class="tinm">${nameFn(a)}</div><div class="tiprow"><div class="tibar"><div class="tifil" style="width:${Math.min(100,cur/Math.max(1,tgt)*100)}%"></div></div><div class="tipt">${fmt(cur)}/${fmt(tgt)}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0"><div class="tirv">👑×${a.gd}</div><button class="tibtn ${rd?'rd':'pd'}" onclick="${rd?`claimChain('${pre}',${idx},${a.gd})`:''}">${rd?'领取':'...'}</button></div>`;body.appendChild(d);});}}
+// ★★★ 签到成功提示：成功签到，获得 xxx！
+function claimSignin(){if(G.todayClm)return;G.todayClm=true;const r=DR[G.dayIdx];let reward='';if(r.gd){G.gd+=r.gd;reward=`👑 ×${r.gd}`;}if(r.sv){G.sv+=r.sv;reward+=(reward?' · ':'')+`🪙 ×${r.sv}`;}if(r.fp){G.fp+=r.fp;reward+=(reward?' · ':'')+`🎴 ×${r.fp}`;}updateUI();buildTsk();toast('ok',`${T('signin')}，获得 ${reward}！`,`Day${G.dayIdx+1} 签到奖励已到账`,4000);}
+function claimTask(k,gd){if(G.tclm[k])return;G.tclm[k]=true;G.gd+=gd;updateUI();buildTsk();toast('ok','✅ 任务完成！',`👑×${gd}`,2000);}
+function claimChain(pre,idx,gd){G.achclm[`${pre}_${idx}`]=true;G.gd+=gd;updateUI();buildTsk();toast('ok','🏆 成就完成！',`👑×${gd}`,2500);}
+
+// RANK PAGE - ★ 转生按钮置顶，浅色背景
+function buildRnk(){const body=document.getElementById('rnk-body');if(!body)return;body.innerHTML='';const needed=rebornThreshold();const curStage=gS().big;const rebornReady=curStage>=Math.floor(needed*.8);const rbnDiv=document.createElement('div');rbnDiv.className='rbn-box';rbnDiv.innerHTML=`<div class="rbn-t">♾️ 转生系统</div><div class="rbn-s">第 ${G.reborns+1} 次转生解锁条件：Stage ${needed} 以上<br>当前：Stage ${curStage} · ${rebornReady?'✅ 已满足！越迟转生奖励越高':'⏳ 继续打关卡'}</div><button class="rbn-btn${rebornReady?'':' disabled'}" onclick="tryReborn()">♾️ 触 发 转 生</button>`;body.appendChild(rbnDiv);const tabs=document.createElement('div');tabs.className='rktabs';[{k:'pow',l:'总战力'},{k:'gen',l:'武将战力'},{k:'stg',l:'关卡'},{k:'cnt',l:'武将数'},{k:'ref',l:'转介绍'}].forEach(m=>{const b=document.createElement('button');b.className='rktab'+(rnkMode===m.k?' act':'');b.textContent=m.l;b.onclick=()=>{rnkMode=m.k;buildRnk();};tabs.appendChild(b);});body.appendChild(tabs);LBR.filter(r=>!r.banned).sort((a,b)=>{if(rnkMode==='cnt')return b.cnt-a.cnt;if(rnkMode==='stg')return b.tp-a.tp;if(rnkMode==='gen')return b.gp-a.gp;if(rnkMode==='ref')return b.ref-a.ref;return b.tp-a.tp;}).forEach((row,i)=>{const rk=i+1,re=rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk,rc=rk<=3?['#ffee44','#c8c8c8','#e8a020'][rk-1]:'rgba(200,175,255,.4)';let main='',sub='';if(rnkMode==='pow'){main=row.tp.toLocaleString();sub='总战力';}else if(rnkMode==='gen'){main=row.gp.toLocaleString();sub='武将战力';}else if(rnkMode==='stg'){main=row.st;sub=row.fl+' '+row.cn;}else if(rnkMode==='ref'){main=`${row.ref}人`;sub='已转介绍';}else{main=`${row.cnt}位`;sub=row.fl+' '+row.cn;}const avC=['#8b5010','#1a3a8a','#1a4a00','#440088','#003a4a'];const d=document.createElement('div');d.className='rkrow';d.innerHTML=`<div class="rkn" style="color:${rc}">${re}</div><div class="rkav" style="background:${avC[i%5]}22;border:1.5px solid ${avC[i%5]}44;color:${avC[i%5]}">${row.nm[0]}</div><div class="rkinf"><div class="rkpn">${row.nm}</div><div class="rkc">${row.fl} ${row.cn}</div></div><div class="rkval"><div class="rkmain">${main}</div><div class="rksub">${sub}</div></div>`;body.appendChild(d);});}
+
+// PROFILE PAGE
+function buildProf(){const body=document.getElementById('prof-body');if(!body)return;body.innerHTML='';const tp=calcPow();const t=TITLES.find(t=>t.id===G.title);body.insertAdjacentHTML('beforeend',`<div style="background:rgba(215,165,55,.1);border:1.5px solid rgba(215,165,55,.25);border-radius:12px;padding:14px;margin-bottom:10px;text-align:center"><div style="font-size:56px;margin-bottom:8px">${A.av||'🎖️'}</div><div style="font-size:15px;font-weight:700;color:var(--au);margin-bottom:3px">${A.nm}</div><div style="font-size:9px;color:rgba(215,165,55,.55);margin-bottom:5px">邀请码：<strong style="letter-spacing:2px">${A.rc}</strong></div>${t?`<div style="margin-bottom:5px"><span style="font-size:10px;padding:2px 9px;border-radius:4px;background:rgba(255,200,80,.2);border:1px solid rgba(255,200,80,.38);color:var(--au)">${t.nm}</span></div>`:''}
+<div style="font-size:13px;font-weight:700;color:#ffaa44;margin-top:5px">总战力：${tp.toLocaleString()}</div></div>`);body.insertAdjacentHTML('beforeend',`<div class="psect"><div class="psect-t">更 换 头 像</div><div class="av-grid" id="prof-av"></div></div>`);setTimeout(()=>{const c=document.getElementById('prof-av');if(!c)return;AVS.forEach(av=>{const d=document.createElement('div');d.className='av-opt'+(av===A.av?' sel':'');d.textContent=av;d.onclick=()=>{A.av=av;document.getElementById('aav').textContent=av;buildProf();};c.appendChild(d);});},50);
+// ★ 邀请功能：看10次广告后解锁
+const adsW=A.adsW||0;if(adsW>=10){body.insertAdjacentHTML('beforeend',`<div class="psect"><div class="psect-t">🔗 邀 请 好 友（双方均获奖励）</div><div style="font-size:9px;color:rgba(225,200,255,.7);background:rgba(90,50,160,.25);border:1px solid rgba(155,110,250,.35);border-radius:7px;padding:7px;margin-bottom:7px;line-height:1.7">你的邀请码：<strong style="color:var(--au);letter-spacing:2px">${A.rc}</strong><br>好友在"玩家界面"输入此码，双方均获得 🎴 ×2 + 👑 ×100<br>已成功邀请：<strong style="color:#88ff88">${G.referrals||0}</strong> 人</div><input class="code-inp" id="refi" type="text" placeholder="输入好友的邀请码 CK3K-XXXXX"/><button style="width:100%;height:32px;border-radius:7px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(130,65,5,.78);border:1.5px solid rgba(235,168,42,.68);color:var(--au)" onclick="submitRef()">🔗 兑换邀请奖励</button></div>`);}else{body.insertAdjacentHTML('beforeend',`<div class="psect"><div class="psect-t">🔗 邀 请 功 能（看广告解锁）</div><div style="font-size:9px;color:rgba(225,200,255,.55);line-height:1.7">观看广告即可解锁邀请功能<br>已观看：<strong style="color:var(--au)">${adsW}/10</strong> 次广告</div><div style="height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin:6px 0;overflow:hidden"><div style="width:${adsW/10*100}%;height:100%;background:linear-gradient(90deg,#6633cc,#cc44ff);border-radius:2px"></div></div><div style="font-size:8px;color:rgba(200,175,255,.4)">在战场界面点击"▶ ×2速度/点击/DPS"按钮观看广告</div></div>`);}
+body.insertAdjacentHTML('beforeend',`<div class="psect"><div class="psect-t">🎁 礼 品 码（试试: WELCOME / sanguo2026）</div><input class="code-inp" id="gifti" type="text" placeholder="输入礼品码..."/><button style="width:100%;height:32px;border-radius:7px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(130,65,5,.78);border:1.5px solid rgba(235,168,42,.68);color:var(--au)" onclick="submitGift()">兑换</button></div>`);body.insertAdjacentHTML('beforeend',`<div class="psect"><div class="psect-t">玩 家 数 据</div><div class="psgrid"><div class="psi"><div class="psil">总击杀数</div><div class="psiv">${G.tp.tkills||0}</div></div><div class="psi"><div class="psil">武将数量</div><div class="psiv">${G.coll.length}</div></div><div class="psi"><div class="psil">转生次数</div><div class="psiv">${G.reborns}</div></div><div class="psi"><div class="psil">成功邀请</div><div class="psiv">${G.referrals||0}</div></div></div></div>`);const matTotal=Object.entries(G.mats).filter(([,v])=>v>0);if(matTotal.length){let mh='<div class="psect"><div class="psect-t">熔 炼 材 料</div><div style="display:flex;flex-wrap:wrap;gap:4px">';MATS.forEach(m=>{const c=matCnt(m.id);if(c>0)mh+=`<div style="background:rgba(22,42,8,.65);border:1px solid rgba(88,170,48,.4);border-radius:5px;padding:4px 8px;font-size:9px;color:rgba(205,255,185,.85)">${m.ic} ${m.nm} ×${c}</div>`;});mh+='</div></div>';body.insertAdjacentHTML('beforeend',mh);}}
+// ★ 邀请码兑换：双方各得 🎴×2 + 👑×100
+function submitRef(){const v=document.getElementById('refi')?.value.trim();if(!v){toast('w','请输入邀请码','',2000);return;}if(v===A.rc){toast('w','不能使用自己的邀请码','',2000);return;}if(G.usedRef){toast('w','邀请码已使用','每个账号只能使用一次',2000);return;}if(!/^CK3K-[A-Z0-9]+$/.test(v)){toast('w','无效邀请码格式','格式：CK3K-XXXXX',2000);return;}G.usedRef=true;G.fp+=2;G.gd+=100;G.referrals=(G.referrals||0)+1;updateUI();buildProf();toast('ok','🎁 邀请成功！','双方均获得 🎴×2 + 👑×100！',4000);}
+function submitGift(){const v=document.getElementById('gifti')?.value.trim();if(!v)return;const code=GCODES[v];if(!code){toast('w','无效礼品码','',2000);return;}if(G.usedCodes.includes(v)){toast('w','已使用','该礼品码已领取',2000);return;}G.usedCodes.push(v);if(code.fp)G.fp+=code.fp;if(code.gd)G.gd+=code.gd;if(code.sv)G.sv+=code.sv;updateUI();toast('ok','🎁 礼品码兑换成功！',code.msg,3500);buildProf();}
+
+// ═══════════════════════════════
+// BACKGROUND MUSIC (Web Audio)
+// ═══════════════════════════════
+let _ac=null,_bgNodes=[],_bgOn=false;
+function initBGM(){
+  if(_ac)return;
+  try{_ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  playBGM();
+}
+function playBGM(){
+  if(!_ac||_bgOn)return;
+  _bgOn=true;
+  const master=_ac.createGain();master.gain.value=0.13;master.connect(_ac.destination);
+  // Pentatonic scale notes in Hz — ancient Chinese feel
+  const scale=[261.63,293.66,329.63,392,440,523.25,587.33,659.25];
+  // Drone / pad
+  function drone(f,vol){const o=_ac.createOscillator(),g=_ac.createGain();o.type='sine';o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(master);o.start();_bgNodes.push(o,g);}
+  drone(65.41,0.18);drone(130.81,0.09);
+  // Pluck melody loop
+  let step=0;
+  function pluck(){
+    if(!_bgOn)return;
+    const now=_ac.currentTime;
+    const noteSeq=[0,2,4,7,4,2,0,4,7,9,7,4];
+    const hz=scale[noteSeq[step%noteSeq.length]];
+    const o=_ac.createOscillator(),g=_ac.createGain(),filt=_ac.createBiquadFilter();
+    o.type='triangle';o.frequency.value=hz;
+    filt.type='lowpass';filt.frequency.value=1800;
+    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(0.55,now+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.7);
+    o.connect(filt);filt.connect(g);g.connect(master);
+    o.start(now);o.stop(now+0.75);
+    step++;
+    setTimeout(pluck,step%3===0?600:400);
+  }
+  pluck();
+  // Soft percussion tick
+  function tick(){
+    if(!_bgOn)return;
+    const now=_ac.currentTime;
+    const buf=_ac.createBuffer(1,_ac.sampleRate*0.08,_ac.sampleRate);
+    const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+    const src=_ac.createBufferSource(),g=_ac.createGain();
+    src.buffer=buf;g.gain.value=0.18;src.connect(g);g.connect(master);src.start();
+    setTimeout(tick,800+Math.random()*400);
+  }
+  tick();
+}
+function stopBGM(){_bgOn=false;_bgNodes.forEach(n=>{try{n.stop?n.stop():n.disconnect();}catch(e){}});_bgNodes=[];}
+// Start BGM on first user interaction
+document.getElementById('G').addEventListener('click',()=>initBGM(),{once:true});
+// Mute button — inject into game topbar after DOM ready
+setTimeout(()=>{
+  const tb=document.getElementById('topbar');if(!tb)return;
+  const btn=document.createElement('div');
+  btn.id='muteBtn';
+  btn.style.cssText='font-size:14px;cursor:pointer;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);user-select:none;';
+  btn.textContent='🔊';
+  btn.title='音乐开/关';
+  btn.onclick=(e)=>{e.stopPropagation();if(_bgOn){stopBGM();btn.textContent='🔇';}else{initBGM();btn.textContent='🔊';}};
+  tb.appendChild(btn);
+},100);
+
+// ═══════════════════════════════
+// SAVE / LOAD  (compact localStorage)
+// ═══════════════════════════════
+const SK='sg18';
+function packSave(){
+  // Compact: only store what matters, coll as minimal arrays
+  const upg=Object.entries(G.upg).map(([,u])=>u.lv).join(',');
+  const coll=G.coll.map(g=>`${g.nm}|${g.g}|${g.ic}|${g.lv}|${g.dep?1:0}|${g.advanced||0}|${g.ascended?1:0}|${Object.values(g.equip||{}).map(e=>e?`${e.nm}~${e.grade}~${e.lv}~${e.tk}`:'0').join('~')}`).join(';');
+  const mats=Object.entries(G.mats).filter(([,v])=>v>0).map(([k,v])=>`${k}:${v}`).join(',');
+  const tclm=Object.entries(G.tclm).filter(([,v])=>v).map(([k])=>k).join(',');
+  const achclm=Object.entries(G.achclm).filter(([,v])=>v).map(([k])=>k).join(',');
+  const codes=G.usedCodes.join(',');
+  const d=[
+    G.sv,G.gd,G.idx,G.fp,G.gads,G.pity,
+    G.unlocked?1:0,G.eqDone?1:0,G.todayClm?1:0,G.dayIdx,
+    G.reborns,G.rbBonus.toFixed(3),
+    G.tp.kill,G.tp.pull,G.tp.upg,G.tp.earn,G.tp.tkills,G.tp.teq,G.tp.lkill,G.tp.lforge,G.tp.lrecruit,
+    G.title||'',G.usedRef?1:0,G.referrals||0,
+    upg,coll||'',mats||'',tclm||'',achclm||'',codes||''
+  ].join('|');
+  return d;
+}
+function unpackSave(raw){
+  try{
+    const p=raw.split('|');
+    let i=0;
+    G.sv=+p[i++];G.gd=+p[i++];G.idx=+p[i++];G.fp=+p[i++];G.gads=+p[i++];G.pity=+p[i++];
+    G.unlocked=p[i++]==='1';G.eqDone=p[i++]==='1';G.todayClm=p[i++]==='1';G.dayIdx=+p[i++];
+    G.reborns=+p[i++];G.rbBonus=+p[i++];
+    G.tp.kill=+p[i++];G.tp.pull=+p[i++];G.tp.upg=+p[i++];G.tp.earn=+p[i++];
+    G.tp.tkills=+p[i++];G.tp.teq=+p[i++];G.tp.lkill=+p[i++];G.tp.lforge=+p[i++];G.tp.lrecruit=+p[i++];
+    G.title=p[i++]||null;G.usedRef=p[i++]==='1';G.referrals=+p[i++];
+    // upg levels
+    const upgLvs=p[i++].split(',');
+    const upgKeys=['click','crit','critD','dps','gold'];
+    upgKeys.forEach((k,j)=>{if(G.upg[k])G.upg[k].lv=Math.max(k==='click'?1:0,+upgLvs[j]||0);});
+    // coll
+    const collRaw=p[i++];
+    G.coll=[];
+    if(collRaw){collRaw.split(';').forEach(cs=>{
+      const f=cs.split('|');
+      if(!f[0])return;
+      const s=GDATA[f[0]]||{wu:50,zhi:50,zh:50};
+      const eqRaw=(f[7]||'').split('~');
+      const equip={weapon:null,armor:null,mount:null,tome:null};
+      // equip stored as 4 groups of 4 fields separated by ~, slots: weapon armor mount tome
+      const eqSlots=['weapon','armor','mount','tome'];
+      // re-parse: each slot was joined with ~ so split into groups of 4
+      const eqParts=(f[7]||'').split('~');
+      eqSlots.forEach((slot,si)=>{
+        const base=si*4;
+        const nm=eqParts[base];
+        if(nm&&nm!=='0'&&nm!==''){
+          equip[slot]={nm,grade:eqParts[base+1],lv:+(eqParts[base+2])||1,tk:eqParts[base+3]||slot,tnm:slot};
+        }
+      });
+      G.coll.push({nm:f[0],g:f[1]||'c',ic:f[2]||'⚔️',lv:+f[3]||1,dep:f[4]==='1',advanced:+f[5]||0,ascended:f[6]==='1',wu:s.wu,zhi:s.zhi,zh:s.zh,equip,frags:{}});
+    });}
+    // mats
+    G.mats={};
+    const matsRaw=p[i++];if(matsRaw)matsRaw.split(',').forEach(m=>{const[k,v]=m.split(':');if(k&&v)G.mats[k]=+v;});
+    // tclm
+    G.tclm={};
+    const tclmRaw=p[i++];if(tclmRaw)tclmRaw.split(',').forEach(k=>{if(k)G.tclm[k]=true;});
+    // achclm
+    G.achclm={};
+    const achRaw=p[i++];if(achRaw)achRaw.split(',').forEach(k=>{if(k)G.achclm[k]=true;});
+    // usedCodes
+    const codesRaw=p[i++];G.usedCodes=codesRaw?codesRaw.split(',').filter(Boolean):[];
+    G.hp=gS().hp;
+    return true;
+  }catch(e){console.warn('Save load error',e);return false;}
+}
+// ── Cloud save key uses UID so each account is isolated ──
+function saveKey(){return SK+'_'+( A.uid||'guest');}
+function userKey(){return SK+'_u_'+(A.uid||'guest');}
+
+// Show a small cloud indicator in topbar
+function showSaveStatus(state){
+  let el=document.getElementById('saveIco');
+  if(!el){el=document.createElement('div');el.id='saveIco';el.style.cssText='font-size:11px;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);transition:opacity .4s;';const tb=document.getElementById('topbar');if(tb)tb.appendChild(el);}
+  const map={saving:'☁️',ok:'✅',err:'⚠️',local:'💾'};
+  el.textContent=map[state]||'☁️';el.style.opacity=1;
+  if(state==='ok'||state==='local')setTimeout(()=>{el.style.opacity=0;},2000);
+}
+
+// ── Save ──
+let _saving=false;
+async function saveGame(){
+  if(_saving)return;
+  _saving=true;
+  const gameData=packSave();
+  const userData=JSON.stringify({nm:A.nm,rc:A.rc,uid:A.uid,av:A.av,adsW:A.adsW});
+  // Always write local backup first
+  try{localStorage.setItem(saveKey(),gameData);localStorage.setItem(userKey(),userData);}catch(e){}
+  // Try cloud (window.storage — Claude artifact persistent storage)
+  if(typeof window.storage!=='undefined'){
+    try{
+      showSaveStatus('saving');
+      await window.storage.set(saveKey(),gameData);
+      await window.storage.set(userKey(),userData);
+      showSaveStatus('ok');
+    }catch(e){showSaveStatus('local');}
+  }else{showSaveStatus('local');}
+  _saving=false;
+}
+
+// ── Load ──
+async function loadGame(){
+  let gameData=null,userData=null;
+  // Try cloud first
+  if(typeof window.storage!=='undefined'){
+    try{
+      const gr=await window.storage.get(saveKey());
+      const ur=await window.storage.get(userKey());
+      if(gr)gameData=gr.value;
+      if(ur)userData=ur.value;
+    }catch(e){}
+  }
+  // Fallback to localStorage
+  if(!gameData){
+    try{gameData=localStorage.getItem(saveKey());}catch(e){}
+  }
+  if(!userData){
+    try{userData=localStorage.getItem(userKey());}catch(e){}
+  }
+  if(userData){
+    try{const u=JSON.parse(userData);A.nm=u.nm||'';A.rc=u.rc||'';A.uid=u.uid||'';A.av=u.av||AVS[0];A.adsW=u.adsW||0;}catch(e){}
+  }
+  if(gameData)return unpackSave(gameData);
+  return false;
+}
+
+// Auto-save every 20s
+setInterval(saveGame,20000);
+// Hook into updateUI with 6s throttle
+const _origUI=updateUI;
+let _saveThrottle=0;
+updateUI=function(){_origUI();const now=Date.now();if(now-_saveThrottle>6000){_saveThrottle=now;saveGame();}};
+</script></body></html>
